@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Overlay Board v5.05 — Race Card Reader</title>
+<title>Overlay Board v5.07 — Race Card Reader</title>
 <!-- crossorigin lets the browser hand us the REAL message if this script
      throws. Without it every failure inside it arrives as a bare
      "Script error." with no file or line, which is what the red bar was
@@ -1399,7 +1399,7 @@ details.hhf>summary::-webkit-details-marker{display:none}details.hhf>summary::be
 <body>
 <div class="wrap">
   <header>
-    <p class="eyebrow">Handicapping utility · <span class="ver">v5.05</span> · released 27 November 2026</p>
+    <p class="eyebrow">Handicapping utility · <span class="ver">v5.07</span> · released 29 November 2026</p>
     <h1><span class="flap">O</span><span class="flap">v</span><span class="flap">e</span><span class="flap">r</span><span class="flap">l</span><span class="flap">a</span><span class="flap">y</span> <span class="flap">B</span><span class="flap">o</span><span class="flap">a</span><span class="flap">r</span><span class="flap">d</span></h1>
     <p class="tagline">Upload a Brisnet data file (.DRF, .csv or .zip). Overlay Board lays out the whole card: past performances, scratches, money moves, and where the board likes a horse.</p>
   </header>
@@ -1562,7 +1562,7 @@ details.hhf>summary::-webkit-details-marker{display:none}details.hhf>summary::be
         <h3>BET — SOLID PICK</h3>
         <p>A win bet on the top-ranked horse when neither DEFINITIVE nor CONDITIONAL applies, and either (A) its morning line is 8-5 or shorter, it has the best Prime Power in the field, at most one no-finish trip comment in its last four, and the race is not low priority; or (B) its morning line is 2-1 or shorter, the field has 8 or fewer runners, it has the best last figure in the field, and its case tally is +4 or better.</p>
         <h3>Figure leader and value dropper</h3>
-        <p><b>PRE-BET CHECKS</b>: before any win bet the horse is checked four ways: is its chance below its morning-line share; are there 9 or more runners; does it carry 3 or more Against items; is the race a maiden special weight or claiming race (in an optional claimer, only a horse entered for the tag counts). With 2 or more checks failed the win bet is held, and a morning line under 3-2 holds it on its own. AI(2) disagreeing is shown on the card but does not hold a bet. Further win bets, independent of the tiers. <b>BOTH ENGINES</b>: AI(1) and AI(2) pick the same horse, the board's chance is 35% or more and AI(2)'s share is 65% or more, when the race has no other bet. <b>ALLOWANCE PICK</b>: the top pick in an allowance race, at 2-1 or higher, when the race has no other bet. <b>CLEAR LEADER</b>: the board's top chance, ahead of the next horse by 30 points or more, at 3-2 or longer, when the race has no other bet. <b>VALUE DROPPER</b> was retired in v4.29: once the fair-odds comparison was corrected, it no longer paid. Both stand even in races otherwise marked SKIP; exactas in those races stay off.</p>
+        <p><b>PRE-BET CHECKS</b>: before any win bet the horse is checked four ways: is its chance below its morning-line share; are there 9 or more runners; does it carry 3 or more Against items; is the race a maiden special weight or claiming race (in an optional claimer, only a horse entered for the tag counts). With 2 or more checks failed the win bet is held, and a morning line under 3-2, or a horse ranked 4th or lower on the board's chance, holds it on its own. On an all-weather track the surface record is the horse's all-weather record, and past all-weather races are not counted as dirt. AI(2) disagreeing is shown on the card but does not hold a bet. Further win bets, independent of the tiers. <b>BOTH ENGINES</b>: AI(1) and AI(2) pick the same horse, the board's chance is 35% or more and AI(2)'s share is 65% or more, when the race has no other bet. <b>ALLOWANCE PICK</b>: the top pick in an allowance race, at 2-1 or higher, when the race has no other bet. <b>CLEAR LEADER</b>: the board's top chance, ahead of the next horse by 30 points or more, at 3-2 or longer, when the race has no other bet. <b>VALUE DROPPER</b> was retired in v4.29: once the fair-odds comparison was corrected, it no longer paid. Both stand even in races otherwise marked SKIP; exactas in those races stay off.</p>
         <h3>Value price (stake guide)</h3>
         <p>Every Tier 1–4 win bet shows a value price worked out from the board's own chance for the horse. At that price or longer the board suggests a double stake; below it a single stake. On past cards this kept every bet and returned more than flat staking, because the well-priced bets have paid best. The board never names dollar amounts.</p>
         <h3>Downgraded bets</h3>
@@ -2094,7 +2094,8 @@ function parseBrisnetSingleFile(text){
 
     const mlOdds = num(44);
     const odds = mlOdds != null ? mlOdds.toFixed(2) : '';
-    const surface = get(7);
+    // v5.07 (GP 11/28 R3/R4): field 7 says D for an all-weather race; field 25 is the all-weather flag
+    const surface = (globalThis.__awFix !== false && get(25) === 'A') ? 'A' : get(7);
     // v7.53's own all-weather fix: field 7 alone can't tell true dirt from
     // synthetic. Field 25 is the explicit current All-Weather flag; field
     // 1403+i is the same flag on each past race. Kept under ai3-prefixed
@@ -2202,7 +2203,7 @@ function parseBrisnetSingleFile(text){
       const finTxt = get(616+i);
       const rawMargin = num(736+i);
       const wonIt = String(finTxt).trim() === '1';
-      ppRaces.push({date: d, track: get(276+i), raceNum: get(296+i), distYds: num(316+i), surf: get(326+i), fin: finTxt, margin: rawMargin, won: wonIt, lenBehind: (rawMargin == null ? null : (wonIt ? -rawMargin : rawMargin)), comment: get(396+i), extComment: get(1383+i), strPos: num(606+i), strBtn: num(716+i), finPos: num(616+i), finBtn: num(736+i), comment2: get(1383+i), pastPost: num(356+i), pastField: num(346+i), winner: get(406+i), second: get(416+i), third: get(426+i), rtype: get(1086+i), claim: num(546+i), classTxt: get(536+i), spd: num(846+i), pace2: num(766+i), pace4: num(776+i), pace6: num(786+i), pace8: num(796+i), latePace: num(816+i), c1pos: num(576+i), c1bl: num(656+i), c2pos: num(586+i), c2bl: num(676+i), strpos: num(606+i), strbl: num(716+i), purse: num(556+i), brisPar: num(1167+i), classPar: classLevelBlend(num(1167+i), classPar(get(276+i), get(1086+i), get(536+i), num(556+i))), classFit: classPar(get(276+i), get(1086+i), get(536+i), num(556+i)), trackCond: get(306+i),
+      ppRaces.push({date: d, track: get(276+i), raceNum: get(296+i), distYds: num(316+i), surf: (globalThis.__awFix !== false && get(1403+i) === 'A') ? 'A' : get(326+i), fin: finTxt, margin: rawMargin, won: wonIt, lenBehind: (rawMargin == null ? null : (wonIt ? -rawMargin : rawMargin)), comment: get(396+i), extComment: get(1383+i), strPos: num(606+i), strBtn: num(716+i), finPos: num(616+i), finBtn: num(736+i), comment2: get(1383+i), pastPost: num(356+i), pastField: num(346+i), winner: get(406+i), second: get(416+i), third: get(426+i), rtype: get(1086+i), claim: num(546+i), classTxt: get(536+i), spd: num(846+i), pace2: num(766+i), pace4: num(776+i), pace6: num(786+i), pace8: num(796+i), latePace: num(816+i), c1pos: num(576+i), c1bl: num(656+i), c2pos: num(586+i), c2bl: num(676+i), strpos: num(606+i), strbl: num(716+i), purse: num(556+i), brisPar: num(1167+i), classPar: classLevelBlend(num(1167+i), classPar(get(276+i), get(1086+i), get(536+i), num(556+i))), classFit: classPar(get(276+i), get(1086+i), get(536+i), num(556+i)), trackCond: get(306+i),
         // WHO RODE THAT DAY. Fields 1066-1075 carry the rider of each past
         // race and 1056-1065 the trainer, so a line can be read against the
         // rider who was on it — verified on this file against today's rider
@@ -4788,8 +4789,9 @@ function dirtRecFromLines(pp){
 }
 function surfaceRecordOf(h){
   const code = String(h.surface || '').toUpperCase();
-  const pick = code === 'T' ? ['turfRec', 'turf'] : code === 'A' ? ['turfRec', 'all-weather'] : ['dirtRec', 'dirt'];
-  const rec = h[pick[0]];
+  const pick = code === 'T' ? ['turfRec', 'turf'] : code === 'A' ? ['awRec', 'all-weather'] : ['dirtRec', 'dirt'];
+  // v5.07: the all-weather record is the lifetime all-weather record (fields 231-234), not the turf record
+  const rec = code === 'A' ? (globalThis.__awFix !== false ? lifeSurfRec(h, 'A') : h.turfRec) : h[pick[0]];
   if (!rec || !rec.starts) return null;
   const itm = (rec.wins || 0) + (rec.places || 0) + (rec.shows || 0);
   return {rec, itm, word: pick[1]};
@@ -7276,7 +7278,8 @@ function raceFactsTable0(rs, extra, label){
 // what the rule says and whether to play it on top; lists, facts and the
 // long notes folded underneath.
 function buildPick(rs){
-  const __h = buildPick0(rs);
+  // v5.06: one race that fails to build must not stop every other race's decision from redrawing
+  let __h; try { __h = buildPick0(rs); } catch(e){ try { console.error('decision build failed, race ' + rs.race, e); } catch(x){} return `<div class="hhd hhd-low race-anchor-target" id="pick-r${escAttr(String(rs.race).trim())}"><div class="hhd-r1"><span class="hhd-chip">RACE ${escHtml(String(rs.race).trim())}</span><span class="hhd-badge hhd-badge-pass">PASS</span></div><div class="hhd-reason"><b>This race could not be read.</b> Press Build the card again; if it repeats, send the file.</div></div>`; }
   try { return hhDecision(compactCard(__h, rs), rs); } catch(e){ return __h; }
 }
 // v4.37 (display only): the card keeps the pick, the reason, the bet instruction, the tier line, the warnings and one line each for the
@@ -8630,14 +8633,14 @@ function extraBets(rs){
 function extraBetsHTML(rs){
   const L = extraBets(rs); if (!L.length) return '';
   return L.map(x => x.type === 'BOTH'
-    ? `<div class="xbet xb-fig"><b>BET \u2014 BOTH ENGINES: win #${escHtml(x.h.post || '?')} ${escHtml(x.h.horse)}</b> <span class="conf-why">(AI(1) and AI(2) pick the same horse: chance ${Math.round(100 * x.pc)}%, AI(2) share ${Math.round(100 * x.sh)}%) \u00b7 picks like this won about half the time</span></div>`
+    ? `<div class="xbet xb-fig"><b>BET \u2014 BOTH ENGINES: win #${escHtml(x.h.post || '?')} ${escHtml(x.h.horse)}</b> <span class="conf-why">(AI(1) and AI(2) pick the same horse: chance ${Math.round(100 * x.pc)}%, AI(2) share ${Math.round(100 * x.sh)}%)</span></div>`
     : x.type === 'CLEAR'
     ? `<div class="xbet xb-fig"><b>BET \u2014 CLEAR LEADER: win #${escHtml(x.h.post || '?')} ${escHtml(x.h.horse)}</b> <span class="conf-why">(the board's top chance by ${Math.round(100 * x.gap)} points over the next horse)</span></div>`
     : x.type === 'ALLOWANCE'
-    ? `<div class="xbet xb-fig"><b>BET \u2014 ALLOWANCE PICK: win #${escHtml(x.h.post || '?')} ${escHtml(x.h.horse)} at 2-1 or higher</b> <span class="conf-why">(the top pick in an allowance race) \u00b7 picks like this won 41%</span></div>`
+    ? `<div class="xbet xb-fig"><b>BET \u2014 ${/^NO?$/.test(String(x.h.ai3RaceType || '').toUpperCase()) ? 'STAKES' : 'ALLOWANCE'} PICK: win #${escHtml(x.h.post || '?')} ${escHtml(x.h.horse)} at 2-1 or higher</b> <span class="conf-why">(the top pick in ${/^NO?$/.test(String(x.h.ai3RaceType || '').toUpperCase()) ? 'a stakes' : 'an allowance'} race)</span></div>`
     : x.type === 'FIGURE'
-    ? `<div class="xbet xb-fig"><b>BET \u2014 FIGURE LEADER: win #${escHtml(x.h.post || '?')} ${escHtml(x.h.horse)}</b> <span class="conf-why">(best 3-race average, case ${x.tal > 0 ? '+' : ''}${x.tal}, small field) \u00b7 picks like this won 44%</span></div>`
-    : `<div class="xbet xb-val"><b>BET \u2014 VALUE DROPPER: win #${escHtml(x.h.post || '?')} ${escHtml(x.h.horse)}</b> <span class="conf-why">(dropping in class, fair odds shorter than its morning line) \u00b7 a long-price bet: wins about 1 in 5, but has paid well</span></div>`).join('');
+    ? `<div class="xbet xb-fig"><b>BET \u2014 FIGURE LEADER: win #${escHtml(x.h.post || '?')} ${escHtml(x.h.horse)}</b> <span class="conf-why">(best 3-race average, case ${x.tal > 0 ? '+' : ''}${x.tal}, small field)</span></div>`
+    : `<div class="xbet xb-val"><b>BET \u2014 VALUE DROPPER: win #${escHtml(x.h.post || '?')} ${escHtml(x.h.horse)}</b> <span class="conf-why">(dropping in class, fair odds shorter than its morning line) \u00b7 a long-price bet</span></div>`).join('');
 }
 
 function raceUnreadable(rs){
@@ -8681,7 +8684,11 @@ function preBetChecks(rs, h){
   // v4.85 (Robert, 20 Nov: Sum of Success at 4-5 "too low to bet"): a morning line under 3-2 holds the win bet on its own.
   // Picks at that price won often but lost money in both halves of the pool; 3-2 or longer returned a profit.
   let short = false; try { const o = parseOdds(h.mlOddsStr); if (o != null && o < 2.5){ short = true; failed.unshift('morning line ' + h.mlOddsStr + ', under 3-2'); } } catch(e){}
-  const out = {failed, hold: short || failed.length >= 2}; rs.__chk[key] = out; return out;
+  // v5.07 (GP 11/28 R5 Sister Slew): a selection 4th or lower on the board's chance holds the bet on its own. Pool: such picks won 1 of 10
+  // against 37% expected from the morning line (both halves), and the board's #1 in those races won 1 of 10 too, so the race itself is the problem.
+  let low = false; try { const ch = rscsChances(rs); const by = live.slice().sort((x, y) => (ch.get(y) || 0) - (ch.get(x) || 0)); const k = by.indexOf(h);
+    if (k >= 3){ low = true; failed.unshift('ranks ' + (k + 1) + (k === 2 ? 'rd' : 'th') + ' on the board\u2019s chance'); } } catch(e){}
+  const out = {failed, hold: short || low || failed.length >= 2}; rs.__chk[key] = out; return out;
 }
 function racePlan(rs){
   let pl = racePlan0(rs);
@@ -9238,6 +9245,9 @@ function winTier(rs){
   if (v && v.h && v.tier === 'STRONG') return pr.level === 'FOCUS' && gap >= 4 ? {t: 1, pct: tierPct(1).pct, h: v.h, what: 'DEFINITIVE with a clear #1 in a race that passes the race screen'} : {t: 2, pct: tierPct(2).pct, h: v.h, what: 'DEFINITIVE'};
   if (v && v.tier === 'HELD' && pl.checkHeld) return noBetTier(rs, pl.checkHeld.h, 'win bet held by the pre-bet checks', true);
   if (v && v.h && v.tier === 'SOLID') return {t: 3, pct: tierPct(3).pct, h: v.h, what: 'SOLID PICK'};
+  // v5.06 (GP 11/28 R1 after the scratch feed): a Solid pick removed by a race or readiness veto has no horse on the plan; it is a no-bet, not Tier 4.
+  // Reading its empty horse threw and froze the whole Decisions tab on the pre-scratch card.
+  if (v && v.downFrom === 3 && !v.h) return noBetTier(rs, v.downH || top, v.downWhy || '', true);
   if (v && v.downFrom === 3) return {t: 4, pct: tierPct(4).pct, h: v.h, what: 'downgraded from Tier 3 (SOLID PICK): ' + v.downN + ' against \u2014 ' + v.downWhy, down: true};
   if (v && v.downFrom === 4) return noBetTier(rs, v.downH, 'downgraded from Tier 4 (CONDITIONAL): ' + (v.downMsg || (v.downN + ' against \u2014 ' + v.downWhy)), true);
   if (v && v.h && v.tier === 'BET') return {t: 4, pct: tierPct(4).pct, h: v.h, what: 'CONDITIONAL, morning line 2-1 or higher'};
@@ -10973,7 +10983,7 @@ renderRows();
 
 ;window.__obMainLoaded=true;
 </script>
-  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">Overlay Board v5.05 · released 27 November 2026 · build 2026-11-27-d</div>
+  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">Overlay Board v5.07 · released 29 November 2026 · build 2026-11-29-b</div>
 <div id="errBar" class="no-print">
   <div id="errBarMsg"></div>
   <div class="eb-actions">
