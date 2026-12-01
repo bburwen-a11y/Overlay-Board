@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Overlay Board v5.09 — Race Card Reader</title>
+<title>Overlay Board v5.10 — Race Card Reader</title>
 <!-- crossorigin lets the browser hand us the REAL message if this script
      throws. Without it every failure inside it arrives as a bare
      "Script error." with no file or line, which is what the red bar was
@@ -1335,6 +1335,8 @@
 .qv-top{display:flex;align-items:baseline;gap:8px;margin-bottom:5px}
 .qv-name{font-weight:800;font-size:14px;color:#173a2a;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qv-pk{font-family:var(--mono);font-size:10px;font-weight:900;background:#173a2a;color:#f2ead6;border-radius:4px;padding:1px 5px}
+.hhd-wl{margin:6px 0 4px;padding:6px 9px;border-left:3px solid #c9971c;background:#fbf5e3;font-size:13px;line-height:1.45}
+.hhd-wl-w{color:#7a5a12}
 .qv-val{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:4px;background:#e6f2ea;color:#1f5e3a;font-size:11px;font-weight:700;letter-spacing:.03em}
 .qv-n{font-family:var(--mono);font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;min-width:48px;text-align:right;color:#2a2822}
 .qv-track{position:relative;height:17px;background:#efe8d8;border-radius:4px;overflow:hidden}
@@ -1400,7 +1402,7 @@ details.hhf>summary::-webkit-details-marker{display:none}details.hhf>summary::be
 <body>
 <div class="wrap">
   <header>
-    <p class="eyebrow">Handicapping utility · <span class="ver">v5.09</span> · released 30 November 2026</p>
+    <p class="eyebrow">Handicapping utility · <span class="ver">v5.10</span> · released 1 December 2026</p>
     <h1><span class="flap">O</span><span class="flap">v</span><span class="flap">e</span><span class="flap">r</span><span class="flap">l</span><span class="flap">a</span><span class="flap">y</span> <span class="flap">B</span><span class="flap">o</span><span class="flap">a</span><span class="flap">r</span><span class="flap">d</span></h1>
     <p class="tagline">Upload a Brisnet data file (.DRF, .csv or .zip). Overlay Board lays out the whole card: past performances, scratches, money moves, and where the board likes a horse.</p>
   </header>
@@ -1563,7 +1565,7 @@ details.hhf>summary::-webkit-details-marker{display:none}details.hhf>summary::be
         <h3>BET — SOLID PICK</h3>
         <p>A win bet on the top-ranked horse when neither DEFINITIVE nor CONDITIONAL applies, and either (A) its morning line is 8-5 or shorter, it has the best Prime Power in the field, at most one no-finish trip comment in its last four, and the race is not low priority; or (B) its morning line is 2-1 or shorter, the field has 8 or fewer runners, it has the best last figure in the field, and its case tally is +4 or better.</p>
         <h3>Figure leader and value dropper</h3>
-        <p><b>PRE-BET CHECKS</b>: before any win bet the horse is checked four ways: is its chance below its morning-line share; are there 9 or more runners; does it carry 3 or more Against items; is the race a maiden special weight or claiming race (in an optional claimer, only a horse entered for the tag counts). With 2 or more checks failed the win bet is held, and a morning line under 3-2, or a horse ranked 4th or lower on the board's chance, or a toss-up (the board's top two within 10 points), holds it on its own. Bets are marked STRONGEST (a standard win bet, or 40%+ chance with a 20-point lead) or STANDARD, and all bets are to win. The fair price is the odds the board's chance is worth; when the morning line is longer than that, the bet pays more than the horse's chance needs. On an all-weather track the surface record is the horse's all-weather record, and past all-weather races are not counted as dirt. AI(2) disagreeing is shown on the card but does not hold a bet. Further win bets, independent of the tiers. <b>BOTH ENGINES</b>: AI(1) and AI(2) pick the same horse, the board's chance is 35% or more and AI(2)'s share is 65% or more, when the race has no other bet. <b>ALLOWANCE PICK</b>: the top pick in an allowance race, at 2-1 or higher, when the race has no other bet. <b>CLEAR LEADER</b>: the board's top chance, ahead of the next horse by 30 points or more, at 3-2 or longer, when the race has no other bet. <b>VALUE DROPPER</b> was retired in v4.29: once the fair-odds comparison was corrected, it no longer paid. Both stand even in races otherwise marked SKIP; exactas in those races stay off.</p>
+        <p><b>PRE-BET CHECKS</b>: before any win bet the horse is checked four ways: is its chance below its morning-line share; are there 9 or more runners; does it carry 3 or more Against items; is the race a maiden special weight or claiming race (in an optional claimer, only a horse entered for the tag counts). With 2 or more checks failed the win bet is held, and a morning line under 3-2, or a horse ranked 4th or lower on the board's chance, or a toss-up (the board's top two within 10 points), holds it on its own. A passed race can carry a WORTH A LOOK line when a scratch could turn it into a bet (a held horse whose only extra failure is the field size or a toss-up, or a leader 25 to 29 chance points clear); load the scratch feed and the board decides. A WATCH line names AI(2)'s horse when it has a 25%+ chance at 3-1 or longer; that one is your call and is never made a bet. Bets are marked STRONGEST (a standard win bet, or 40%+ chance with a 20-point lead) or STANDARD, and all bets are to win. The fair price is the odds the board's chance is worth; when the morning line is longer than that, the bet pays more than the horse's chance needs. On an all-weather track the surface record is the horse's all-weather record, and past all-weather races are not counted as dirt. AI(2) disagreeing is shown on the card but does not hold a bet. Further win bets, independent of the tiers. <b>BOTH ENGINES</b>: AI(1) and AI(2) pick the same horse, the board's chance is 35% or more and AI(2)'s share is 65% or more, when the race has no other bet. <b>ALLOWANCE PICK</b>: the top pick in an allowance race, at 2-1 or higher, when the race has no other bet. <b>CLEAR LEADER</b>: the board's top chance, ahead of the next horse by 30 points or more, at 3-2 or longer, when the race has no other bet. <b>VALUE DROPPER</b> was retired in v4.29: once the fair-odds comparison was corrected, it no longer paid. Both stand even in races otherwise marked SKIP; exactas in those races stay off.</p>
         <h3>Value price (stake guide)</h3>
         <p>Every Tier 1–4 win bet shows a value price worked out from the board's own chance for the horse. At that price or longer the board suggests a double stake; below it a single stake. On past cards this kept every bet and returned more than flat staking, because the well-priced bets have paid best. The board never names dollar amounts.</p>
         <h3>Downgraded bets</h3>
@@ -2570,7 +2572,7 @@ document.getElementById('drfInput').addEventListener('change', e => {
   statusEl.textContent = 'Reading file…';
   statusEl.className = 'status';
   readCardFile(file).then(res => {
-    lastDrfText = res.text;
+    lastDrfText = res.text; try { window.__lastFeedText = null; } catch(e){}
     const unzipped = res.from ? ` (unzipped ${res.from})` : '';
     let extracted;
     let viaMulti = false;
@@ -8314,6 +8316,37 @@ function oddsFrac(x){
   const L = [[1,5],[1,4],[2,5],[1,2],[3,5],[4,5],[1,1],[6,5],[7,5],[3,2],[8,5],[9,5],[2,1],[5,2],[3,1],[7,2],[4,1],[9,2],[5,1],[6,1],[7,1],[8,1],[10,1],[12,1],[15,1],[20,1],[30,1],[50,1]];
   let b = L[0], d = 1e9; for (const q of L){ const e = Math.abs(Math.log((q[0] / q[1]) + 0.01) - Math.log(x + 0.01)); if (e < d){ d = e; b = q; } } return b[0] + '-' + b[1];
 }
+// v5.10 (Robert: "it's the disagreement races that should require focus"): a PASS that a scratch could turn into a bet, or a
+// disagreement where AI(2)'s horse is value. Before the scratch feed is loaded it reads "decided after scratches"; after it, the
+// board has already re-run, so the line says the race was rechecked. The AI(2) value case is a watch note only, never a bet.
+function worthALook(rs, fsh, a2){
+  const out = []; const fed = !!(window.__lastFeedText);
+  try {
+    const live = (rs.horses || []).filter(x => !isScratchedNow(rs, x));
+    const ch = rscsChances(rs); const tt = live.reduce((a, x) => a + (ch.get(x) || 0), 0) || 1; const c = x => (ch.get(x) || 0) / tt;
+    const by = live.slice().sort((a, b) => c(b) - c(a));
+    const pl = racePlan(rs);
+    if (pl && pl.checkHeld && pl.checkHeld.h){
+      const h = pl.checkHeld.h; const k = preBetChecks(rs, h); const f = k.failed || [];
+      const runners = f.find(x => /^\d+ runners$/.test(x)); const toss = f.find(x => /^toss-up/.test(x));
+      const shortOrLow = f.some(x => /under 3-2|ranks \d+\w* on the board/i.test(x));
+      if (!shortOrLow && ((runners && live.length <= 10 && f.length === 2) || (toss && f.length <= 2)))
+        out.push({kind: 'held', text: '#' + (h.post || '?') + ' ' + h.horse + ' is held by ' + (runners && f.length === 2 ? 'the field size (' + runners + ')' : 'a toss-up with #' + ((by[1] === h ? by[0] : by[1]) || {}).post) + '; a scratch could make it a bet'});
+    }
+    const t1 = by[0], t2 = by[1];
+    if (t1 && t2 && (t1.ppRaces || []).length && t1.decimalOdds != null && t1.decimalOdds >= 2.5 && !readinessVeto(t1)){
+      const g = c(t1) - c(t2); if (g >= 0.25 && g < 0.30) out.push({kind: 'clear', text: '#' + (t1.post || '?') + ' ' + t1.horse + ' leads by ' + Math.floor(g * 100) + ' chance points, short of the 30 a clear-leader bet needs'});
+    }
+    if (a2 && a2 !== fsh){
+      const mlTo1 = a2.decimalOdds != null ? a2.decimalOdds - 1 : null;
+      if (c(a2) >= 0.25 && mlTo1 != null && mlTo1 >= 3) out.push({kind: 'watch', text: 'AI(2)’s #' + (a2.post || '?') + ' ' + a2.horse + ' has a ' + Math.round(c(a2) * 100) + '% chance at ' + oddsFrac(mlTo1) + ' on the morning line'});
+    }
+  } catch(e){}
+  if (!out.length) return '';
+  const lines = out.map(o => o.kind === 'watch' ? '<div class="hhd-wl-w"><b>WATCH · your call:</b> ' + escHtml(o.text) + '.</div>'
+    : '<div class="hhd-wl-c"><b>' + (fed ? 'Rechecked after scratches — still PASS:' : 'WORTH A LOOK · decided after scratches:') + '</b> ' + escHtml(o.text) + '.</div>').join('');
+  return '<div class="hhd-wl">' + lines + '</div>';
+}
 function hhDecision(html, rs){
   const t = document.createElement('template'); t.innerHTML = html; const root = t.content.firstElementChild;
   if (!root || !/^pick-r/.test(root.id || '')) return html;
@@ -8386,6 +8419,7 @@ function hhDecision(html, rs){
         + `<div><b>AI(2):</b> ${__a2on ? (__a2 ? '#' + escHtml(__a2.post || '?') + ' ' + escHtml(__a2.horse) : 'no pick') : 'not loaded'}</div>`
         + `<div>${__betNow ? '<b>Approved bet:</b> #' + escHtml(fsh.post || '?') + ' ' + escHtml(fsh.horse) : '<b>No approved win bet.</b>'}</div></div>` : '')
     + `<div class="hhd-reason"><b>${__betNow ? 'Wager support' : 'Why no win bet'}:</b> ${escHtml(__why)}</div>`
+    + (!__betNow && fsh && !isFts ? worthALook(rs, fsh, __a2) : '')
     + (fsh && !isFts ? (() => { try { const pc = chanceOf(rs)(fsh); const lv = (rs.horses || []).filter(x => !isScratchedNow(rs, x)); const tot = lv.reduce((a, x) => { const q = parseOdds(x.mlOddsStr); return a + (q ? 1 / q : 0); }, 0); const o = parseOdds(fsh.mlOddsStr); const mk = (o && tot) ? (1 / o) / tot : null;
         // v4.99 (Robert: "AI(1) chance #1 vs #2 as useful information"): the gap between the board's top two chances.
         // Under 10 points the top two have won about equally often; 20+ points and the top horse has won about half its races.
@@ -11007,7 +11041,7 @@ renderRows();
 
 ;window.__obMainLoaded=true;
 </script>
-  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">Overlay Board v5.09 · released 30 November 2026 · build 2026-11-30-a</div>
+  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">Overlay Board v5.10 · released 1 December 2026 · build 2026-12-01-a</div>
 <div id="errBar" class="no-print">
   <div id="errBarMsg"></div>
   <div class="eb-actions">
