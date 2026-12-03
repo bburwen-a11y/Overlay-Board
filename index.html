@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Overlay Board v5.14 — Race Card Reader</title>
+<title>Overlay Board v5.15 — Race Card Reader</title>
 <!-- crossorigin lets the browser hand us the REAL message if this script
      throws. Without it every failure inside it arrives as a bare
      "Script error." with no file or line, which is what the red bar was
@@ -1404,7 +1404,7 @@ details.hhf>summary::-webkit-details-marker{display:none}details.hhf>summary::be
 <body>
 <div class="wrap">
   <header>
-    <p class="eyebrow">Handicapping utility · <span class="ver">v5.14</span> · released 3 December 2026</p>
+    <p class="eyebrow">Handicapping utility · <span class="ver">v5.15</span> · released 3 December 2026</p>
     <h1><span class="flap">O</span><span class="flap">v</span><span class="flap">e</span><span class="flap">r</span><span class="flap">l</span><span class="flap">a</span><span class="flap">y</span> <span class="flap">B</span><span class="flap">o</span><span class="flap">a</span><span class="flap">r</span><span class="flap">d</span></h1>
     <p class="tagline">Upload a Brisnet data file (.DRF, .csv or .zip). Overlay Board lays out the whole card: past performances, scratches, money moves, and where the board likes a horse.</p>
   </header>
@@ -9477,6 +9477,10 @@ function forAgainst(rs, h){
   if ((me.boosts || []).some(b => b.code === 'epsup')) F.push('top earnings per start, moving up');
   try { const hf = h2hFacts(h, live); const above = hf.ahead.filter(x => { const r = rf.find(y => y.h === x.h); return r && me.rank && r.rank < me.rank; }); if (above.length) F.push('finished ahead of ' + above.map(x => '#' + (x.h.post || '?')).join(', ') + ' (ranked above it) in their last meeting'); } catch(e){}
   // v3.82: head-to-head shown only in Race Facts
+  // v5.15 (Robert: which beaters were predictable from the works): a horse that raced within 30 days with no work in the last 21 days.
+  // Pool: these won 10% against 13% on the board, low in both halves; as the pick they won 28% against 38%.
+  if ((h.ppRaces || []).length && h.layoffDays != null && h.layoffDays <= 30 && (h.daysSinceWork == null || h.daysSinceWork > 21))
+    A.push(h.daysSinceWork == null ? 'no recent work' : `no work in ${h.daysSinceWork} days`);
   return {F, A};
 }
 // v3.52 (Robert, 11 Oct: "add your for and against for all contenders and assign a
@@ -11079,7 +11083,7 @@ renderRows();
 
 ;window.__obMainLoaded=true;
 </script>
-  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">Overlay Board v5.14 · released 3 December 2026 · build 2026-12-03-c</div>
+  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">Overlay Board v5.15 · released 3 December 2026 · build 2026-12-03-d</div>
 <div id="errBar" class="no-print">
   <div id="errBarMsg"></div>
   <div class="eb-actions">
