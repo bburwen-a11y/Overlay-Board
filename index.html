@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Overlay Board v5.17 — Race Card Reader</title>
+<title>Overlay Board v5.18 — Race Card Reader</title>
 <!-- crossorigin lets the browser hand us the REAL message if this script
      throws. Without it every failure inside it arrives as a bare
      "Script error." with no file or line, which is what the red bar was
@@ -1337,10 +1337,6 @@
 .qv-name{font-weight:800;font-size:14px;color:#173a2a;flex:1 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere}
 .qv-pk{font-family:var(--mono);font-size:10px;font-weight:900;background:#173a2a;color:#f2ead6;border-radius:4px;padding:1px 5px}
 .hhd-up{margin:6px 0 4px;padding:6px 9px;border-left:3px solid #8B2A2A;background:#f8ecea;font-size:13px;line-height:1.45;color:#5a1f1f}
-.hhd-lo{margin:6px 0 2px;font-size:13px;color:#2c3a30}
-.lo-in{width:70px;margin-left:4px;padding:3px 6px;border:1px solid #9aa89c;border-radius:5px;font:inherit;font-size:16px}
-.lo-ok{color:#1f6b3a;font-weight:700}
-.lo-no{color:#9a2a1f;font-weight:700}
 .hhd-wl{margin:6px 0 4px;padding:6px 9px;border-left:3px solid #c9971c;background:#fbf5e3;font-size:13px;line-height:1.45}
 .hhd-wl-w{color:#7a5a12}
 .qv-val{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:4px;background:#e6f2ea;color:#1f5e3a;font-size:11px;font-weight:700;letter-spacing:.03em}
@@ -1408,7 +1404,7 @@ details.hhf>summary::-webkit-details-marker{display:none}details.hhf>summary::be
 <body>
 <div class="wrap">
   <header>
-    <p class="eyebrow">Handicapping utility · <span class="ver">v5.17</span> · released 4 December 2026</p>
+    <p class="eyebrow">Handicapping utility · <span class="ver">v5.18</span> · released 4 December 2026</p>
     <h1><span class="flap">O</span><span class="flap">v</span><span class="flap">e</span><span class="flap">r</span><span class="flap">l</span><span class="flap">a</span><span class="flap">y</span> <span class="flap">B</span><span class="flap">o</span><span class="flap">a</span><span class="flap">r</span><span class="flap">d</span></h1>
     <p class="tagline">Upload a Brisnet data file (.DRF, .csv or .zip). Overlay Board lays out the whole card: past performances, scratches, money moves, and where the board likes a horse.</p>
   </header>
@@ -1571,7 +1567,7 @@ details.hhf>summary::-webkit-details-marker{display:none}details.hhf>summary::be
         <h3>BET — SOLID PICK</h3>
         <p>A win bet on the top-ranked horse when neither DEFINITIVE nor CONDITIONAL applies, and either (A) its morning line is 8-5 or shorter, it has the best Prime Power in the field, at most one no-finish trip comment in its last four, and the race is not low priority; or (B) its morning line is 2-1 or shorter, the field has 8 or fewer runners, it has the best last figure in the field, and its case tally is +4 or better.</p>
         <h3>Figure leader and value dropper</h3>
-        <p><b>PRE-BET CHECKS</b>: before any win bet the horse is checked four ways: is its chance below its morning-line share; are there 9 or more runners; does it carry 3 or more Against items; is the race a maiden special weight or claiming race (in an optional claimer, only a horse entered for the tag counts). With 2 or more checks failed the win bet is held, and a morning line under 3-2, or a horse ranked 4th or lower on the board's chance, or a toss-up (the board's top two within 10 points), holds it on its own. A passed race can carry a WORTH A LOOK line when a scratch could turn it into a bet (a held horse whose only extra failure is the field size or a toss-up, or a leader 25 to 29 chance points clear); load the scratch feed and the board decides. A WATCH line names AI(2)'s horse when it has a 25%+ chance at 3-1 or longer; that one is your call and is never made a bet. Each bet card has a live-odds box: the bet stands while the live odds are at or above the fair price from the board's chance (type them as 5-2, 5/2 or 2.5). An UPSET line appears on a passed race when the morning-line favourite is 2-1 or shorter and the board's top two are within 20 chance points: it names the board's #2 at 4-1 or longer as a smaller play to win. It wins less often than a bet and is paid by the price, so stake it smaller. Bets are marked STRONGEST (a standard win bet, or 40%+ chance with a 20-point lead) or STANDARD, and all bets are to win. The fair price is the odds the board's chance is worth; when the morning line is longer than that, the bet pays more than the horse's chance needs. On an all-weather track the surface record is the horse's all-weather record, and past all-weather races are not counted as dirt. AI(2) disagreeing is shown on the card but does not hold a bet. Further win bets, independent of the tiers. Agreement between AI(1) and AI(2) is shown as support but is no longer a bet on its own. <b>ALLOWANCE PICK</b>: the top pick in an allowance race, at 2-1 or higher, when the race has no other bet. <b>CLEAR LEADER</b>: the board's top chance, ahead of the next horse by 30 points or more, at 3-2 or longer, when the race has no other bet. <b>VALUE DROPPER</b> was retired in v4.29: once the fair-odds comparison was corrected, it no longer paid. Both stand even in races otherwise marked SKIP; exactas in those races stay off.</p>
+        <p><b>PRE-BET CHECKS</b>: before any win bet the horse is checked four ways: is its chance below its morning-line share; are there 9 or more runners; does it carry 3 or more Against items; is the race a maiden special weight or claiming race (in an optional claimer, only a horse entered for the tag counts). With 2 or more checks failed the win bet is held, and a morning line under 3-2, or a horse ranked 4th or lower on the board's chance, or a toss-up (the board's top two within 10 points), holds it on its own. A passed race can carry a WORTH A LOOK line when a scratch could turn it into a bet (a held horse whose only extra failure is the field size or a toss-up, or a leader 25 to 29 chance points clear); load the scratch feed and the board decides. A WATCH line names AI(2)'s horse when it has a 25%+ chance at 3-1 or longer; that one is your call and is never made a bet. An UPSET line appears on a passed race when the morning-line favourite is 2-1 or shorter and the board's top two are within 20 chance points: it names the board's #2 at 4-1 or longer as a smaller play to win. It wins less often than a bet and is paid by the price, so stake it smaller. Bets are marked STRONGEST (a standard win bet, or 40%+ chance with a 20-point lead) or STANDARD, and all bets are to win. The fair price is the odds the board's chance is worth; when the morning line is longer than that, the bet pays more than the horse's chance needs. On an all-weather track the surface record is the horse's all-weather record, and past all-weather races are not counted as dirt. AI(2) disagreeing is shown on the card but does not hold a bet. Further win bets, independent of the tiers. Agreement between AI(1) and AI(2) is shown as support but is no longer a bet on its own. <b>ALLOWANCE PICK</b>: the top pick in an allowance race, at 2-1 or higher, when the race has no other bet. <b>CLEAR LEADER</b>: the board's top chance, ahead of the next horse by 30 points or more, at 3-2 or longer, when the race has no other bet. <b>VALUE DROPPER</b> was retired in v4.29: once the fair-odds comparison was corrected, it no longer paid. Both stand even in races otherwise marked SKIP; exactas in those races stay off.</p>
         <h3>Value price (stake guide)</h3>
         <p>Every Tier 1–4 win bet shows a value price worked out from the board's own chance for the horse. At that price or longer the board suggests a double stake; below it a single stake. On past cards this kept every bet and returned more than flat staking, because the well-priced bets have paid best. The board never names dollar amounts.</p>
         <h3>Downgraded bets</h3>
@@ -8330,26 +8326,6 @@ function oddsFrac(x){
 // v5.11 (AI(3)'s upset radar, tested on the pool): in a race with no bet, a morning-line favourite at 2-1 or shorter with less than
 // a 20-point chance lead is vulnerable; the board's chance #2 at 4-1 or longer is named as a smaller play. Pool (pass races): 57 plays,
 // 25% won against 13% expected, both halves profitable. It is never counted as a bet.
-// v5.16 (from AI(2)'s price check): type the live odds before post; the bet stands while they are at or above the fair price
-// from the board's chance.
-function liveOddsHTML(rs, h){
-  try { const pc = chanceOf(rs)(h); if (pc == null || pc <= 0) return ''; const fair = (1 - pc) / pc;
-    return `<div class="hhd-lo">Bet if the live odds are <b>${oddsFrac(fair)}</b> or longer. Live odds <input class="lo-in" data-fair="${fair.toFixed(4)}" inputmode="decimal" placeholder="e.g. 5-2" aria-label="Live odds"> <span class="lo-out"></span></div>`;
-  } catch(e){ return ''; }
-}
-function parseLiveOdds(t){
-  t = String(t || '').trim().replace(/\s+/g, ''); if (!t) return null;
-  let m = t.match(/^(\d+(?:\.\d+)?)[-\/:](\d+(?:\.\d+)?)$/); if (m && +m[2] > 0) return +m[1] / +m[2];
-  m = t.match(/^(\d+(?:\.\d+)?)$/); if (m) return +m[1];
-  return null;
-}
-document.addEventListener('input', e => {
-  const el = e.target; if (!el || !el.classList || !el.classList.contains('lo-in')) return;
-  const out = el.parentNode.querySelector('.lo-out'); const v = parseLiveOdds(el.value), fair = parseFloat(el.dataset.fair);
-  if (v == null){ out.textContent = ''; out.className = 'lo-out'; return; }
-  if (v >= fair){ out.textContent = '✓ still a bet'; out.className = 'lo-out lo-ok'; }
-  else { out.textContent = '✗ price gone — pass at these odds'; out.className = 'lo-out lo-no'; }
-});
 function upsetPlay(rs){
   try {
     const live = (rs.horses || []).filter(x => !isScratchedNow(rs, x)); if (live.length < 4) return null;
@@ -8494,7 +8470,6 @@ function hhDecision(html, rs){
         let fairTxt = ''; if (pc != null && pc > 0 && o){ const fair = (1 - pc) / pc, mlTo1 = o - 1; fairTxt = ` \u00b7 Fair price ${oddsFrac(fair)} vs ML ${oddsFrac(mlTo1)}` + (mlTo1 >= fair * 1.5 ? ' \u2014 big overlay' : mlTo1 > fair ? ' \u2014 overlay' : ' \u2014 no overlay'); }
         return `<div class="hhd-supp">Chance ${pc != null ? Math.round(pc * 100) + '%' : '\u2014'}${fairTxt} \u00b7 Market ${mk != null ? Math.round(mk * 100) + '%' : '\u2014'}${__a2on ? (__a2 === fsh ? ' \u00b7 AI(2) #1' : ' \u00b7 AI(2) prefers #' + escHtml((__a2 && __a2.post) || '?')) : ''}${gapTxt}</div>`; } catch(e){ return ''; } })() : '')
     + (__betNow ? xb : '')
-    + (__betNow ? liveOddsHTML(rs, fsh) : '')
     + `<a href="#" class="hhd-cmpbtn race-jump" data-goto-facts="${escAttr(race)}">Race Facts · Full comparison ▸</a>`
     + (fsh && !isFts && figurePickOf(rs) === fsh ? lossBoxHTML(rs, fsh) : (__sg ? `<div class="hhd-sg"><b>★ Strong sign:</b> ${escHtml(__sg)}</div>` : ''))
     + `</div>`;
@@ -11111,7 +11086,7 @@ renderRows();
 
 ;window.__obMainLoaded=true;
 </script>
-  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">Overlay Board v5.17 · released 4 December 2026 · build 2026-12-04-b</div>
+  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">Overlay Board v5.18 · released 4 December 2026 · build 2026-12-04-c</div>
 <div id="errBar" class="no-print">
   <div id="errBarMsg"></div>
   <div class="eb-actions">
