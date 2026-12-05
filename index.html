@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Overlay Board v5.18 — Race Card Reader</title>
+<title>Overlay Board v5.19 — Race Card Reader</title>
 <!-- crossorigin lets the browser hand us the REAL message if this script
      throws. Without it every failure inside it arrives as a bare
      "Script error." with no file or line, which is what the red bar was
@@ -1404,7 +1404,7 @@ details.hhf>summary::-webkit-details-marker{display:none}details.hhf>summary::be
 <body>
 <div class="wrap">
   <header>
-    <p class="eyebrow">Handicapping utility · <span class="ver">v5.18</span> · released 4 December 2026</p>
+    <p class="eyebrow">Handicapping utility · <span class="ver">v5.19</span> · released 5 December 2026</p>
     <h1><span class="flap">O</span><span class="flap">v</span><span class="flap">e</span><span class="flap">r</span><span class="flap">l</span><span class="flap">a</span><span class="flap">y</span> <span class="flap">B</span><span class="flap">o</span><span class="flap">a</span><span class="flap">r</span><span class="flap">d</span></h1>
     <p class="tagline">Upload a Brisnet data file (.DRF, .csv or .zip). Overlay Board lays out the whole card: past performances, scratches, money moves, and where the board likes a horse.</p>
   </header>
@@ -9484,6 +9484,10 @@ function forAgainst(rs, h){
   // Pool: these won 10% against 13% on the board, low in both halves; as the pick they won 28% against 38%.
   if ((h.ppRaces || []).length && h.layoffDays != null && h.layoffDays <= 30 && (h.daysSinceWork == null || h.daysSinceWork > 21))
     A.push(h.daysSinceWork == null ? 'no recent work' : `no work in ${h.daysSinceWork} days`);
+  // v5.19 (Robert: horses decline with age like any athlete): age 7 or older. Pool: 7-year-olds won 9.6% against 11.9% on the board,
+  // 8 and older about 5% against 13%, low in both halves; ages 2-6 were rated correctly.
+  try { const fy = parseInt(h.foalYear, 10), ry = parseInt(String(h.raceDateYmd || '').slice(0, 4), 10);
+    if (fy >= 0 && ry > 2000){ const age = ry - (fy < 100 ? 2000 + fy : fy); if (age >= 7 && age < 30) A.push('age ' + age); } } catch(e){}
   return {F, A};
 }
 // v3.52 (Robert, 11 Oct: "add your for and against for all contenders and assign a
@@ -11086,7 +11090,7 @@ renderRows();
 
 ;window.__obMainLoaded=true;
 </script>
-  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">Overlay Board v5.18 · released 4 December 2026 · build 2026-12-04-c</div>
+  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">Overlay Board v5.19 · released 5 December 2026 · build 2026-12-05-a</div>
 <div id="errBar" class="no-print">
   <div id="errBarMsg"></div>
   <div class="eb-actions">
