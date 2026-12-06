@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Overlay Board v5.21 — Race Card Reader</title>
+<title>Overlay Board v5.22 — Race Card Reader</title>
 <!-- crossorigin lets the browser hand us the REAL message if this script
      throws. Without it every failure inside it arrives as a bare
      "Script error." with no file or line, which is what the red bar was
@@ -1404,7 +1404,7 @@ details.hhf>summary::-webkit-details-marker{display:none}details.hhf>summary::be
 <body>
 <div class="wrap">
   <header>
-    <p class="eyebrow">Handicapping utility · <span class="ver">v5.21</span> · released 6 December 2026</p>
+    <p class="eyebrow">Handicapping utility · <span class="ver">v5.22</span> · released 6 December 2026</p>
     <h1><span class="flap">O</span><span class="flap">v</span><span class="flap">e</span><span class="flap">r</span><span class="flap">l</span><span class="flap">a</span><span class="flap">y</span> <span class="flap">B</span><span class="flap">o</span><span class="flap">a</span><span class="flap">r</span><span class="flap">d</span></h1>
     <p class="tagline">Upload a Brisnet data file (.DRF, .csv or .zip). Overlay Board lays out the whole card: past performances, scratches, money moves, and where the board likes a horse.</p>
   </header>
@@ -9461,7 +9461,11 @@ function forAgainst(rs, h){
   // in price whose level move was flat or down won 6.2% against a chance of 10.3% (96 horses, -3.9 and -4.1 by half); horses whose level was up 2+ but whose price was flat or down won 21.8% against 10.3%.
   const __cp = claimingPriceMove(h);
   if (__cp){ if (__cp.up >= 0.10) A.push(`moving up in claiming price (${__cp.last.toLocaleString('en-US')} to ${__cp.today.toLocaleString('en-US')}, +${Math.round(__cp.up * 100)}%)`); else if (h.todayClassPar != null && h.lastClassPar != null && h.todayClassPar - h.lastClassPar <= -2) F.push(`dropping ${Math.abs(h.todayClassPar - h.lastClassPar).toFixed(1)} class points`); }
-  else if (h.todayClassPar != null && h.lastClassPar != null){ const d = h.todayClassPar - h.lastClassPar; if (d <= -2) F.push(`dropping ${Math.abs(d).toFixed(1)} class points`); else if (d >= 2) A.push(`moving up ${d.toFixed(1)} class points`); }
+  else if (h.todayClassPar != null && h.lastClassPar != null){ const d = h.todayClassPar - h.lastClassPar; if (d <= -2) F.push(`dropping ${Math.abs(d).toFixed(1)} class points`); else if (d >= 2){ const L0 = (h.ppRaces || [])[0] || {}; const tc = h.todayClaim, lc = L0.claim;
+      // v5.22 (Robert, GP 12/5 R2 Luna Toscana): say why a lower tag can still be a step up. Class points follow the purse and track, so a $17,500 tag at a
+      // richer track can be a tougher race than a $20,000 tag elsewhere. Pool, maiden claiming: tag down but class points up won 0 of 11.
+      if (tc && lc && tc < lc) A.push(`moving up ${d.toFixed(1)} class points (tag down $${lc.toLocaleString('en-US')} to $${tc.toLocaleString('en-US')}, but a richer race${L0.track && h.trackCode && L0.track !== h.trackCode ? ' (' + L0.track + ' to ' + h.trackCode + ')' : ''})`);
+      else A.push(`moving up ${d.toFixed(1)} class points`); } }
   if (h.layoffDays != null && h.layoffDays >= 60) A.push(`off ${h.layoffDays} days`);
   // v4.02 (Robert, GP 10/23 R7 Roger That Dana): first start off a claim, and a conditions winner moving into
   // open company. Pool: off-the-claim horses returned 55 cents per dollar; conditions winners moving to open 61 cents.
@@ -11110,7 +11114,7 @@ renderRows();
 
 ;window.__obMainLoaded=true;
 </script>
-  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">Overlay Board v5.21 · released 6 December 2026 · build 2026-12-06-b</div>
+  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">Overlay Board v5.22 · released 6 December 2026 · build 2026-12-06-c</div>
 <div id="errBar" class="no-print">
   <div id="errBarMsg"></div>
   <div class="eb-actions">
