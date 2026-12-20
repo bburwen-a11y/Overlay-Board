@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Overlay Board v5.22 — Race Card Reader</title>
+<title>Overlay Board v5.23 — Race Card Reader</title>
 <!-- crossorigin lets the browser hand us the REAL message if this script
      throws. Without it every failure inside it arrives as a bare
      "Script error." with no file or line, which is what the red bar was
@@ -1404,7 +1404,7 @@ details.hhf>summary::-webkit-details-marker{display:none}details.hhf>summary::be
 <body>
 <div class="wrap">
   <header>
-    <p class="eyebrow">Handicapping utility · <span class="ver">v5.22</span> · released 6 December 2026</p>
+    <p class="eyebrow">Handicapping utility · <span class="ver">v5.23</span> · released 20 December 2026</p>
     <h1><span class="flap">O</span><span class="flap">v</span><span class="flap">e</span><span class="flap">r</span><span class="flap">l</span><span class="flap">a</span><span class="flap">y</span> <span class="flap">B</span><span class="flap">o</span><span class="flap">a</span><span class="flap">r</span><span class="flap">d</span></h1>
     <p class="tagline">Upload a Brisnet data file (.DRF, .csv or .zip). Overlay Board lays out the whole card: past performances, scratches, money moves, and where the board likes a horse.</p>
   </header>
@@ -9509,6 +9509,16 @@ function forAgainst(rs, h){
   // 8 and older about 5% against 13%, low in both halves; ages 2-6 were rated correctly.
   try { const fy = parseInt(h.foalYear, 10), ry = parseInt(String(h.raceDateYmd || '').slice(0, 4), 10);
     if (fy >= 0 && ry > 2000){ const age = ry - (fy < 100 ? 2000 + fy : fy); if (age >= 7 && age < 30) A.push('age ' + age); } } catch(e){}
+  // v5.23 (Robert, GP 12/20: first start on turf, and what the breeding said). A horse that has raced but never on turf, running on turf today,
+  // whose turf pedigree rating ranks 4th or lower in the field. Pool, 259 turf races: these won 4 of 123 (3%) against 8% on the morning line,
+  // 3% in both halves. Turf debuts whose turf pedigree ranked in the top 3 won at their morning-line rate (13 of 82), so they are not marked.
+  try { if (globalThis.__turfDebutAgainst !== false && String(h.surface || '').toUpperCase() === 'T' && ((h.ppRaces || []).length || h.ltStarts > 0)
+        && !((h.turfRec && h.turfRec.starts) || h.turfStarts > 0)){
+      const pv = x => { const m = String(x.pedTurf || '').match(/\d+(\.\d+)?/); return m ? parseFloat(m[0]) : null; };
+      const v = pv(h), vals = live.map(pv).filter(x => x != null);
+      const r = v == null ? null : 1 + vals.filter(x => x > v).length;
+      if (r == null || r >= 4) A.push(v == null ? 'first start on turf; no turf pedigree rating' : `first start on turf; turf pedigree ${v} ranks #${r} of ${live.length}`);
+  } } catch(e){}
   return {F, A};
 }
 // v3.52 (Robert, 11 Oct: "add your for and against for all contenders and assign a
@@ -11114,7 +11124,7 @@ renderRows();
 
 ;window.__obMainLoaded=true;
 </script>
-  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">Overlay Board v5.22 · released 6 December 2026 · build 2026-12-06-c</div>
+  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">Overlay Board v5.23 · released 20 December 2026 · build 2026-12-20-a</div>
 <div id="errBar" class="no-print">
   <div id="errBarMsg"></div>
   <div class="eb-actions">
