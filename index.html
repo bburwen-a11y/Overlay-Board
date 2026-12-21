@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Overlay Board v5.23 — Race Card Reader</title>
+<title>Overlay Board v5.25 — Race Card Reader</title>
 <!-- crossorigin lets the browser hand us the REAL message if this script
      throws. Without it every failure inside it arrives as a bare
      "Script error." with no file or line, which is what the red bar was
@@ -1315,6 +1315,7 @@
 .cmp-t td.cmp-best{font-weight:800;color:#1d5a35}
 .cmp-n{font-size:12px;margin-top:6px;color:#4a473e}
 .hhd-reason{font-size:14px;margin:6px 0 2px;line-height:1.45}
+.lay-note{font-size:13px;margin:5px 0 2px;padding:5px 8px;border-radius:6px;line-height:1.4}.lay-plus{background:#e3f2e6;color:#173f26}.lay-minus{background:#fbe6e3;color:#6b1d12}.lay-small{font-size:12px;padding:3px 6px}
 .hhd-sg{font-size:13px;margin:4px 0;color:#1d5a35}
 .ls-box{margin:12px 0 4px;border:1.5px solid #d8c58a;background:#fdf7e6;border-radius:12px;padding:12px 14px}
 .ls-box.ls-ok{border-color:#9cc3a8;background:#f1f8f3}
@@ -1404,7 +1405,7 @@ details.hhf>summary::-webkit-details-marker{display:none}details.hhf>summary::be
 <body>
 <div class="wrap">
   <header>
-    <p class="eyebrow">Handicapping utility · <span class="ver">v5.23</span> · released 20 December 2026</p>
+    <p class="eyebrow">Handicapping utility · <span class="ver">v5.25</span> · released 21 December 2026</p>
     <h1><span class="flap">O</span><span class="flap">v</span><span class="flap">e</span><span class="flap">r</span><span class="flap">l</span><span class="flap">a</span><span class="flap">y</span> <span class="flap">B</span><span class="flap">o</span><span class="flap">a</span><span class="flap">r</span><span class="flap">d</span></h1>
     <p class="tagline">Upload a Brisnet data file (.DRF, .csv or .zip). Overlay Board lays out the whole card: past performances, scratches, money moves, and where the board likes a horse.</p>
   </header>
@@ -1520,7 +1521,7 @@ details.hhf>summary::-webkit-details-marker{display:none}details.hhf>summary::be
       <p>In a lightly raced field a first-time starter is ranked by its morning line, but never above the best horse that has raced: it sits just behind that horse.</p>
       <p>A first-time starter has no past performances to read, so the board never names one as its pick. When one leads the ranking the card says so and gives no pick and no bet; the best horse that has raced is listed in Race facts. In the past performances the <b>Run</b> column shows a past race's running line — positions at the first call, second call, stretch and finish, with the field size — and the early-speed note quotes the last race's running line so the number can be checked against it.</p>
       <h3>Warning chips</h3>
-      <p><b>Wide open</b> and <b>Two-horse</b> — see When the two methods disagree. <b>Fragile favourite</b> — a short-priced favourite with signs it can finish out of the money. <b>Debut runner to watch</b> — a first-time starter the odds-maker rates as live. <b>Close call</b> — the best rival's blended chance is within 5 points of the pick's, so the race is close to a coin flip between the two. <b>Lone speed</b> / <b>Contested pace</b> — how the early speed sets up. Each chip's full text is in that race's Race facts fold.</p>
+      <p><b>Layoff plus / Layoff warning</b> — notes for horses coming back from a break: the fastest 4f work in the race after 180+ days off (ready to fire), a sprint/route switch after 180+ days off, or a poor last race with fewer than two works in 30 days after 60+ days off (not ready). They are shown for your judgment and do not change the pick or the bet.</p><p><b>Wide open</b> and <b>Two-horse</b> — see When the two methods disagree. <b>Fragile favourite</b> — a short-priced favourite with signs it can finish out of the money. <b>Debut runner to watch</b> — a first-time starter the odds-maker rates as live. <b>Close call</b> — the best rival's blended chance is within 5 points of the pick's, so the race is close to a coin flip between the two. <b>Lone speed</b> / <b>Contested pace</b> — how the early speed sets up. Each chip's full text is in that race's Race facts fold.</p>
       <h3>Rank score and case score</h3>
       <p><b>RS</b> (rank score) adds the horse's rank on the figures, Prime Power and morning line; lower is better. Penalties are then added: ⊖ fade signals add 5 each, ⬇ trouble or surface flags add 10, and "not competitive at level" adds 3. <b>CS</b> (case score) ranks horses by their favourable minus unfavourable race facts — the For and Against lists; the case tally is that difference.</p>
       <h3>Saving a PDF</h3>
@@ -8472,6 +8473,7 @@ function hhDecision(html, rs){
         + `<div><b>AI(2):</b> ${__a2on ? (__a2 ? '#' + escHtml(__a2.post || '?') + ' ' + escHtml(__a2.horse) : 'no pick') : 'not loaded'}</div>`
         + `<div>${__betNow ? '<b>Approved bet:</b> #' + escHtml(fsh.post || '?') + ' ' + escHtml(fsh.horse) : '<b>No approved win bet.</b>'}</div></div>` : '')
     + `<div class="hhd-reason"><b>${__betNow ? 'Wager support' : 'Why no win bet'}:</b> ${escHtml(__why)}</div>`
+    + (fsh && !isFts ? layoffNotesHTML(rs, fsh) : '')
     + (!__betNow && fsh ? upsetPlayHTML(rs) : '')
     + (!__betNow && fsh && !isFts ? worthALook(rs, fsh, __a2) : '')
     + (fsh && !isFts ? (() => { try { const pc = chanceOf(rs)(fsh); const lv = (rs.horses || []).filter(x => !isScratchedNow(rs, x)); const tot = lv.reduce((a, x) => { const q = parseOdds(x.mlOddsStr); return a + (q ? 1 / q : 0); }, 0); const o = parseOdds(fsh.mlOddsStr); const mk = (o && tot) ? (1 / o) / tot : null;
@@ -8487,6 +8489,38 @@ function hhDecision(html, rs){
     + `<a href="#" class="hhd-cmpbtn race-jump" data-goto-facts="${escAttr(race)}">Race Facts · Full comparison ▸</a>`
     + (fsh && !isFts && figurePickOf(rs) === fsh ? lossBoxHTML(rs, fsh) : (__sg ? `<div class="hhd-sg"><b>★ Strong sign:</b> ${escHtml(__sg)}</div>` : ''))
     + `</div>`;
+}
+
+// v5.25 (Robert, 12/20 layoff study): readiness notes for horses coming off a layoff. Display only: they are not For/Against
+// items, so they do not change the case score, the pick, the chance or the pre-bet checks.
+function layoffNotes(rs, h){
+  const out = [];
+  try {
+    const live = (rs.horses || []).filter(x => !isScratchedNow(rs, x));
+    const ymd = x => { const m = String(x || '').match(/(\d{4})(\d{2})(\d{2})/); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : null; };
+    const today = ymd(h.raceDateYmd || (live[0] || {}).raceDateYmd);
+    const ago = d => { const t = ymd(d); return (today != null && t != null) ? Math.round((today - t) / 86400000) : null; };
+    const lay = h.layoffDays != null ? +h.layoffDays : null, pr = h.ppRaces || [], wk = h.ppWorks || [];
+    const route = y => y != null && +y >= 1760;
+    if (lay != null && lay >= 180){
+      const best4 = x => { const t = (x.ppWorks || []).filter(w => +w.distYds === 880 && (() => { const a = ago(w.date); return a != null && a >= 0 && a <= 60; })())
+        .map(w => Math.abs(parseFloat(String(w.time).replace(/[^\d.\-]/g, '')))).filter(v => v > 40 && v < 60); return t.length ? Math.min(...t) : null; };
+      const mine = best4(h), others = live.filter(x => x !== h).map(best4).filter(v => v != null);
+      if (mine != null && others.length >= 3 && mine < Math.min(...others))
+        out.push({plus: true, text: `Off ${lay} days with the fastest 4f work in the race (${mine.toFixed(1)})`, why: 'a sign the horse is ready to run its best first time back'});
+      if (pr[0] && pr[0].distYds && h.raceDistYds && route(pr[0].distYds) !== route(h.raceDistYds))
+        out.push({plus: false, text: `Off ${lay} days and switching ${route(pr[0].distYds) ? 'route to sprint' : 'sprint to route'}`, why: 'horses back from a long break rarely win at a new kind of trip'});
+    }
+    if (lay != null && lay >= 60 && pr[0] && parseInt(pr[0].fin, 10) >= 4){
+      const n30 = wk.filter(w => { const a = ago(w.date); return a != null && a >= 0 && a <= 30; }).length;
+      if (n30 < 2) out.push({plus: false, text: `Off ${lay} days after finishing ${parseInt(pr[0].fin, 10)}th, ${n30} work${n30 === 1 ? '' : 's'} in the last 30 days`, why: 'out of form last time and lightly prepared: a sign the horse is not ready'});
+    }
+  } catch(e){}
+  return out;
+}
+function layoffNotesHTML(rs, h, small){
+  const n = layoffNotes(rs, h); if (!n.length) return '';
+  return n.map(x => `<div class="lay-note ${x.plus ? 'lay-plus' : 'lay-minus'}${small ? ' lay-small' : ''}"><b>${x.plus ? '\u25b2 Layoff plus' : '\u25bc Layoff warning'}:</b> ${escHtml(x.text)} \u2014 <i>${escHtml(x.why)}</i></div>`).join('');
 }
 function checksLineHTML(rs){
   let h = null; try { h = finalSelection(rs); } catch(e){} if (!h || !(h.ppRaces || []).length) return '';
@@ -9651,7 +9685,7 @@ function contendersHTML(rs){
 }
 function closeCallHTML(rs){
   const G = raceGroup(rs); if (G.rf.length < 2 || G.gap > 1) return '';
-  const side = r => { const fa = forAgainst(rs, r.h); return `<div class="cc2-h">${horseLabel(r.h)}${rscsChip(rs, r.h)}<div class="fa fa-small"><div class="fa-for"><b>For:</b> ${fa.F.map(escHtml).join(' \u00b7 ') || '\u2014'}</div><div class="fa-against"><b>Against:</b> ${fa.A.map(escHtml).join(' \u00b7 ') || '\u2014'}</div></div></div>`; };
+  const side = r => { const fa = forAgainst(rs, r.h); return `<div class="cc2-h">${horseLabel(r.h)}${rscsChip(rs, r.h)}<div class="fa fa-small"><div class="fa-for"><b>For:</b> ${fa.F.map(escHtml).join(' \u00b7 ') || '\u2014'}</div><div class="fa-against"><b>Against:</b> ${fa.A.map(escHtml).join(' \u00b7 ') || '\u2014'}</div>${layoffNotesHTML(rs, r.h, true)}</div></div>`; };
   return `<div class="pace-flag close2"><b>CLOSE on the rank score</b> \u2014 the two top-scoring horses (rank scores ${G.rf[0].score} and ${G.rf[1].score})${side(G.rf[0])}${side(G.rf[1])}${(() => { let fs = null; try { fs = finalSelection(rs); } catch(e){} return (fs && fs !== G.rf[0].h && fs !== G.rf[1].h) ? `<div class="cc2-h">The board's top pick after weighing the warnings is <b>#${escHtml(fs.post || '?')} ${escHtml(fs.horse)}</b>.</div>` : ''; })()}</div>`;
 }
 
@@ -11124,7 +11158,7 @@ renderRows();
 
 ;window.__obMainLoaded=true;
 </script>
-  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">Overlay Board v5.23 · released 20 December 2026 · build 2026-12-20-a</div>
+  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">Overlay Board v5.25 · released 21 December 2026 · build 2026-12-21-a</div>
 <div id="errBar" class="no-print">
   <div id="errBarMsg"></div>
   <div class="eb-actions">
