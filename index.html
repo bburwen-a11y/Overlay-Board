@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Overlay Board v5.28 — Race Card Reader</title>
+<title>Overlay Board v5.29 — Race Card Reader</title>
 <!-- crossorigin lets the browser hand us the REAL message if this script
      throws. Without it every failure inside it arrives as a bare
      "Script error." with no file or line, which is what the red bar was
@@ -1302,6 +1302,10 @@
 .hhd-badge{font-family:var(--mono);font-size:13px;font-weight:900;letter-spacing:.06em;border-radius:8px;padding:3px 12px;margin-left:auto;order:3}
 .hhd-badge-bet{background:#dcefe2;color:#1d5a35}
 .hhd-badge-pass{background:#f6e3df;color:#9a2f22}
+.two-race,.hhf-dec .ss-l.two-race{margin:8px 0;padding:9px 12px;border-radius:8px;background:#1b3a2b;color:#fbf6ea;font-size:15px;line-height:1.45}
+.two-race b{display:block;font-size:12px;letter-spacing:.09em;color:#e9c46a}
+.two-race .two-h{display:block;font-weight:700}
+.two-race i{font-style:normal;font-weight:400;opacity:.85}
 .hhd-over{font-size:14px;color:#5d5a4f;margin:0 0 4px;letter-spacing:.02em}
 .hhd-dq{font-size:12px;color:#a5531a}
 .hhd-cmpbtn{display:inline-block;margin:10px 0 2px;padding:9px 14px;border:1.5px solid #2e5d43;border-radius:10px;font-weight:800;text-decoration:none;color:#173a2a;background:#f3f8f4}
@@ -1405,7 +1409,7 @@ details.hhf>summary::-webkit-details-marker{display:none}details.hhf>summary::be
 <body>
 <div class="wrap">
   <header>
-    <p class="eyebrow">Handicapping utility · <span class="ver">v5.28</span> · released 22 December 2026</p>
+    <p class="eyebrow">Handicapping utility · <span class="ver">v5.29</span> · released 23 December 2026</p>
     <h1><span class="flap">O</span><span class="flap">v</span><span class="flap">e</span><span class="flap">r</span><span class="flap">l</span><span class="flap">a</span><span class="flap">y</span> <span class="flap">B</span><span class="flap">o</span><span class="flap">a</span><span class="flap">r</span><span class="flap">d</span></h1>
     <p class="tagline">Upload a Brisnet data file (.DRF, .csv or .zip). Overlay Board lays out the whole card: past performances, scratches, money moves, and where the board likes a horse.</p>
   </header>
@@ -1562,7 +1566,7 @@ details.hhf>summary::-webkit-details-marker{display:none}details.hhf>summary::be
 
       <div class="help-block">
         <h3>When the two methods disagree</h3>
-        <p>The <b>POTENTIAL</b> line says what the agreement of AI(1) and AI(2) has meant. When they pick the same horse: <b>STRONG</b> (the pick's chance is 35% or more and AI(2)'s share 35% or more), <b>GOOD</b> (chance 35% or more, a lower share) or <b>LIMITED</b> (chance under 35%). When they pick different horses it is <b>SPLIT</b>, and the line gives the field size, because in a split another horse wins more often as the field grows. Whether the race is a two-horse race or wide open is a separate fact, from how much of the chance the top two horses hold (Shape of the race).</p>
+        <p>The <b>POTENTIAL</b> line says what the agreement of AI(1) and AI(2) has meant. When they pick the same horse: <b>STRONG</b> (the pick's chance is 35% or more and AI(2)'s share 35% or more), <b>GOOD</b> (chance 35% or more, a lower share) or <b>LIMITED</b> (chance under 35%). When they pick different horses, the DISAGREEMENT line names both. Whether the race is a two-horse race or wide open is a separate fact, from how much of the chance the top two horses hold (Shape of the race). A <b>TWO-HORSE RACE</b> banner appears when the top two hold 62% or more and are less than 30 points apart; a bigger lead is called one clear leader.</p>
         <h3>Tiers and percentages</h3>
         <p>Each race shows a tier for its named horse and the share of such horses that won on the cards in the pack: <b>Tier 1</b> DEFINITIVE with a clear #1 in a race that passes the race screen (79%) · <b>Tier 2</b> DEFINITIVE (72%) · <b>Tier 3</b> SOLID PICK (53%) · <b>Tier 4</b> CONDITIONAL, when morning line 2-1 or higher (82%) · <b>Tier 5</b> top pick with HIGH confidence, no win bet (72%) · <b>Tier 6</b> top pick with MODERATE confidence, no win bet (50%) · <b>Tier 7</b> top pick with LOW confidence, no win bet (27%). Confidence is the pick's blended chance, the morning-line price and the board's own chance weighed together: HIGH is 45% or more (such picks won 80% of the time), MODERATE 35% to 45% (52%), LOW under 35% (29%). When AI(2) ranks a different horse first the level drops one step. Tiers 1-3 are bets, Tier 4 only at 2-1 or higher; Tiers 5-7 carry no win-bet edge and say so. These are past results on the pack's cards, which the rules were built from; on new cards expect them to run a few points lower. When you record winners on the race cards, the percentages blend in your own results, and the scorecard at the top of the board shows how each tier, bet type and confidence level is doing.</p>
         <h3>BET — SOLID PICK</h3>
@@ -6054,21 +6058,11 @@ function potentialInfo(rs){
       const c = Math.round(100 * pc), x = sh != null ? Math.round(100 * sh) : null;
       const f = 'chance ' + c + '%' + (x != null ? ', AI(2) share ' + x + '%' : '');
       // v5.17: AI(2)'s share is softened to read as a win chance, so the STRONG mark moves from 65% to 35% (the same top quarter of AI(2) leaders).
-      if (pc >= 0.35 && sh != null && sh >= 0.35) return {kind: 'strong', label: 'STRONG', text: f + '. Picks like this have won more than half the time.'};
-      if (pc >= 0.35) return {kind: 'good', label: 'GOOD', text: f + '. Picks like this have won nearly half the time.'};
-      return {kind: 'limited', label: 'LIMITED', text: f + '. Picks like this have won about 1 in 4, and another horse usually wins.'};
+      if (pc >= 0.35 && sh != null && sh >= 0.35) return {kind: 'strong', label: 'STRONG', text: f + '.'};
+      if (pc >= 0.35) return {kind: 'good', label: 'GOOD', text: f + '.'};
+      return {kind: 'limited', label: 'LIMITED', text: f + '.'};
     }
-    // v4.75 (Race 9, CD 9/20: a split in an allowance race with a win bet was described as the pick winning 1 in 5). Over 64 cards when AI(2) leads with a different horse the pick has won:
-    // allowance 37% (AI(2)'s horse 16%), maiden claiming 36% (9%), claiming 22% (20%), maiden special weight 20% (10%); in fields of 10 or more another horse has won about 3 in 4.
-    const t = String((live[0] || {}).ai3RaceType || '').toUpperCase(); const big = n >= 10 ? ' In a ' + n + '-runner field another horse has won about 3 in 4.' : '';
-    let cls = null;
-    if (['A', 'AO', 'N', 'NO', 'R'].includes(t)) cls = ['Allowance', '37%', '16%', 'just under half'];
-    else if (['M', 'MO'].includes(t)) cls = ['Maiden claiming', '36%', '9%', 'over half'];
-    else if (['C', 'CO'].includes(t)) cls = ['Claiming', '22%', '20%', 'about 6 in 10'];
-    else if (t === 'S') cls = ['Maiden special weight', '20%', '10%', 'about 7 in 10'];
-    if (cls) return {kind: 'split', label: 'SPLIT', text: cls[0] + ': when they differ the pick has won about ' + cls[1] + ' and AI(2)\'s horse about ' + cls[2] + '; another horse ' + cls[3] + '.' + big};
-    const band = n <= 7 ? ['about 1 in 3', 'just under half'] : n <= 9 ? ['about 1 in 5', 'about 6 in 10'] : ['about 1 in 5', 'about 3 in 4'];
-    return {kind: 'split', label: 'SPLIT', text: n + '-runner field. The pick has won ' + band[0] + ' of these; another horse has won ' + band[1] + '.'};
+    return null;   // v5.29 (Robert, 23 Dec: "remove percentages"): in a split the DISAGREEMENT line names the two horses and nothing more
   } catch(e){ return null; }
 }
 function ai2ShareOf(rs, h){
@@ -8484,6 +8478,7 @@ function hhDecision(html, rs){
     + `<div class="hhd-lab">${__betNow ? (fragileOn(rs, fsh) ? 'CAUTIOUS BET \u00b7 FRAGILE FAVOURITE' : (betStrength(rs, fsh) === 'STRONGEST' ? 'STRONGEST BET \u00b7 TO WIN' : 'STANDARD BET \u00b7 TO WIN')) : 'TOP PICK'}</div>`
     + `<div class="hhd-pick"><span class="hhd-no">#${escHtml(m[2])}</span><a href="#" class="pp-link hhd-name" data-pp-race="${escAttr(race)}" data-pp-horse="${escAttr(nm)}">${escHtml(nm)}</a><span class="hhd-ml">${escHtml(m[4])}</span></div>`
     + (fsh && !isFts ? overLineHTML(rs, fsh) : '')
+    + twoHorseHTML(rs)
     + (fsh && !isFts ? `<div class="hhd-eng"><div><b>AI(1):</b> #${escHtml(fsh.post || '?')} ${escHtml(fsh.horse)} \u00b7 ${__betNow ? 'BET' : 'PASS'}</div>`
         + `<div><b>AI(2):</b> ${__a2on ? (__a2 ? '#' + escHtml(__a2.post || '?') + ' ' + escHtml(__a2.horse) : 'no pick') : 'not loaded'}</div>`
         + `<div>${__betNow ? '<b>Approved bet:</b> #' + escHtml(fsh.post || '?') + ' ' + escHtml(fsh.horse) : '<b>No approved win bet.</b>'}</div></div>` : '')
@@ -9176,7 +9171,7 @@ function fragileFavHTML(rs){
 }
 function speedFavHTML(rs){
   const x = speedFavourite(rs); if (!x) return '';
-  return `<div class="dis dis-split">\u26a1 <b>SPEED FAVOURITE</b> \u2014 #${escHtml(x.h.post || '?')} ${escHtml(x.h.horse)} is the morning-line favourite and has the most early speed (${x.q} points), but the board ranks it #${x.rank}. Horses like this have won more often than the board's #1 in recent cards; check it before betting against it. A display note only \u2014 the ranking and tier are unchanged.</div>`;
+  return `<div class="dis dis-split">\u26a1 <b>SPEED FAVOURITE</b> \u2014 #${escHtml(x.h.post || '?')} ${escHtml(x.h.horse)} is the morning-line favourite and has the most early speed (${x.q} points), but the board ranks it #${x.rank}.</div>`;
 }
 
 // v4.47 (Robert, 1 Nov): a low-confidence (Tier 7) race is a second-look race. The pick plus the next four by chance caught the winner 86.6% of the time over 409 such
@@ -9250,8 +9245,17 @@ function raceShape(rs){
     const e = [...rscsChances(rs).entries()].sort((a, b) => b[1] - a[1]); const tot = e.reduce((a, x) => a + x[1], 0);
     if (e.length < 4 || !(tot > 0)) return null;
     const sh = (e[0][1] + e[1][1]) / tot;
-    return {sh, pct: Math.round(100 * sh), a: e[0][0], b: e[1][0], kind: sh >= 0.62 ? 'two' : sh >= 0.52 ? 'lean' : sh >= 0.43 ? 'open' : 'wide'};
+    return {sh, pct: Math.round(100 * sh), a: e[0][0], b: e[1][0], kind: sh >= 0.62 ? ((e[0][1] - e[1][1]) / tot >= 0.30 ? 'one' : 'two') : sh >= 0.52 ? 'lean' : sh >= 0.43 ? 'open' : 'wide'};
   } catch(e){ return null; }
+}
+// v5.29 (Robert, 23 Dec: "accentuate 2 horse race"): one banner, on the Decisions card and in Race facts, when the board's top two hold
+// 62% or more of the chance and are under 30 points apart (30 is the board's clear-leader line). Not shown when no rival has ever run, since the chance means little there. Display only.
+function twoHorseHTML(rs){
+  try {
+    const sh = raceShape(rs); if (!sh || sh.kind !== 'two') return ''; if (noRacedRival(rs, sh.a) || noRacedRival(rs, sh.b)) return '';
+    const pc = chanceOf(rs); const nm = h => `<span class="two-h">#${escHtml(h.post || '?')} ${escHtml(h.horse)} <i>${Math.round((pc(h) || 0) * 100)}%</i></span>`;
+    return `<div class="ss-l two-race"><b>TWO-HORSE RACE</b>${nm(sh.a)}${nm(sh.b)}</div>`;
+  } catch(e){ return ''; }
 }
 function disagreeCategory(rs){
   const o2 = ai2ModelPick(rs); const rf = rankedField(rs, []); if (!o2 || !rf.length) return null;
@@ -9918,7 +9922,7 @@ function longShotWatch(rs){
 }
 function longShotWatchHTML(rs){
   const L = longShotWatch(rs); if (!L.length) return '';
-  return L.map(x => `<div class="ss-l lsw">\u2691 <b>Long-shot watch:</b> #${escHtml(x.h.post || '?')} ${escHtml(x.h.horse)} (${escHtml(oddsFrac(x.h.decimalOdds - 1))}) \u2014 dropping in class, the most early speed, and priced ${x.rel === 'in line' ? 'in line with' : 'longer than'} its record (fair ${escHtml(oddsFrac(x.fair))}). Not a bet: horses like this have not paid over time, but this is the type that occasionally wins at a big price.</div>`).join('');
+  return L.map(x => `<div class="ss-l lsw">\u2691 <b>Long-shot watch:</b> #${escHtml(x.h.post || '?')} ${escHtml(x.h.horse)} (${escHtml(oddsFrac(x.h.decimalOdds - 1))}) \u2014 dropping in class, the most early speed, and priced ${x.rel === 'in line' ? 'in line with' : 'longer than'} its record (fair ${escHtml(oddsFrac(x.fair))}). Not a bet.</div>`).join('');
 }
 function selectionSummaryHTML(rs){
   const rf = rankedField(rs, []); if (!rf.length) return '';
@@ -9949,7 +9953,7 @@ function selectionSummaryHTML(rs){
   const thr = threats.map(h => { const w = m.get(h) || {}; const f = forAgainst(rs, h); const eo = edgesOverTop(rs, h);
     const edges = eo && eo.top === sel && eo.e.length ? ' \u00b7 beats the selection on ' + eo.e.slice(0, 2).join('; ') : '';
     const dq = doubtfulFigureHorse(rs, h);
-    return `<li><b>#${escHtml(h.post || '?')} ${escHtml(h.horse)}</b> (${escHtml(h.mlOddsStr || '')}) \u2014 <b>${pct(h)}%</b>${dq ? ' <span class="ss-warn">\u26a0 doubtful: strong figures but ' + escHtml(dq.join(', ')) + ' \u2014 horses like this have won far less than their figures suggest</span>' : ''} \u00b7 RS ${w.rs} \u00b7 CS ${w.cs} (${w.tally > 0 ? '+' : ''}${w.tally}) \u00b7 ${escHtml((f.F || []).slice(0, 2).join('; ') || 'no strong facts')}${escHtml(edges)}</li>`; }).join('');
+    return `<li><b>#${escHtml(h.post || '?')} ${escHtml(h.horse)}</b> (${escHtml(h.mlOddsStr || '')}) \u2014 <b>${pct(h)}%</b>${dq ? ' <span class="ss-warn">\u26a0 doubtful: strong figures but ' + escHtml(dq.join(', ')) + '</span>' : ''} \u00b7 RS ${w.rs} \u00b7 CS ${w.cs} (${w.tally > 0 ? '+' : ''}${w.tally}) \u00b7 ${escHtml((f.F || []).slice(0, 2).join('; ') || 'no strong facts')}${escHtml(edges)}</li>`; }).join('');
   // v4.44 (Robert, 31 Oct): how much of the chance the top two hold says whether this is a two-horse race or wide open (Race facts only; no pick or bet changes)
   let shapeLine = '';
   try {
@@ -9957,10 +9961,11 @@ function selectionSummaryHTML(rs){
     if (__s){
       const nm = h => '#' + (h.post || '?') + ' ' + h.horse;
       const txt = __s.kind === 'two' ? 'Two-horse race on the board\u2019s numbers: ' + nm(__s.a) + ' and ' + nm(__s.b) + ' hold ' + __s.pct + '% of the chance between them.'
+        : __s.kind === 'one' ? 'One clear leader on the board\u2019s numbers: ' + nm(__s.a) + ', with ' + nm(__s.b) + ' next.'
         : __s.kind === 'lean' ? 'Leans to two horses: ' + nm(__s.a) + ' and ' + nm(__s.b) + ' hold ' + __s.pct + '% of the chance.'
         : __s.kind === 'open' ? 'Open race: the top two hold ' + __s.pct + '% of the chance, so the winner can come from further down. Cover three horses.'
         : 'Wide open: the top two hold only ' + __s.pct + '% of the chance. Cover three or four horses.';
-      shapeLine = '<div class="ss-l"><b>Shape of the race:</b> ' + escHtml(txt) + '</div>';
+      shapeLine = twoHorseHTML(rs) || ('<div class="ss-l"><b>Shape of the race:</b> ' + escHtml(txt) + '</div>');
     }
   } catch(e){}
   const prL = racePriority(rs); const share = prL.level === 'FOCUS' ? 'about 5 or 6 times in 10' : 'about 7 times in 10';
@@ -11181,7 +11186,7 @@ renderRows();
 
 ;window.__obMainLoaded=true;
 </script>
-  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">Overlay Board v5.28 · released 22 December 2026 · build 2026-12-22-b</div>
+  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">Overlay Board v5.29 · released 23 December 2026 · build 2026-12-23-a</div>
 <div id="errBar" class="no-print">
   <div id="errBarMsg"></div>
   <div class="eb-actions">
