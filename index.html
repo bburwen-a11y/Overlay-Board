@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Overlay Board v5.34 — Race Card Reader</title>
+<title>Overlay Board v5.35 — Race Card Reader</title>
 <!-- crossorigin lets the browser hand us the REAL message if this script
      throws. Without it every failure inside it arrives as a bare
      "Script error." with no file or line, which is what the red bar was
@@ -1422,7 +1422,7 @@ details.hhf>summary::-webkit-details-marker{display:none}details.hhf>summary::be
 <body>
 <div class="wrap">
   <header>
-    <p class="eyebrow">Handicapping utility · <span class="ver">v5.34</span> · released 24 December 2026</p>
+    <p class="eyebrow">Handicapping utility · <span class="ver">v5.35</span> · released 24 December 2026</p>
     <h1><span class="flap">O</span><span class="flap">v</span><span class="flap">e</span><span class="flap">r</span><span class="flap">l</span><span class="flap">a</span><span class="flap">y</span> <span class="flap">B</span><span class="flap">o</span><span class="flap">a</span><span class="flap">r</span><span class="flap">d</span></h1>
     <p class="tagline">Upload a Brisnet data file (.DRF, .csv or .zip). Overlay Board lays out the whole card: past performances, scratches, money moves, and where the board likes a horse.</p>
   </header>
@@ -1579,7 +1579,7 @@ details.hhf>summary::-webkit-details-marker{display:none}details.hhf>summary::be
 
       <div class="help-block">
         <h3>When the two methods disagree</h3>
-        <p>The <b>POTENTIAL</b> line says what the agreement of AI(1) and AI(2) has meant. When they pick the same horse: <b>STRONG</b> (the pick's chance is 35% or more and AI(2)'s share 35% or more), <b>GOOD</b> (chance 35% or more, a lower share) or <b>LIMITED</b> (chance under 35%). When they pick different horses, the DISAGREEMENT line names both. Whether the race is a two-horse race or wide open is a separate fact, from how much of the chance the top two horses hold (Shape of the race). On a passed race the badge says what kind of pass it is. <b>NEAR MISS</b>: a good chance or a price above its chance, with one failed check at most. <b>TOO CLOSE</b>: the top two are within 10 points. <b>PRICE TOO SHORT</b>: a morning line under 3-2. PASS alone: not strong enough. <b>POTENTIAL WINNERS</b> then lists the few horses worth reviewing, with the main point for (+) and against (−) each, and the rest are set aside. A set-aside horse can still win. <b>Crossed off</b> horses, also left out of Quick View, are the least likely: a very small share of the race after scratches, or a small share with four or more Against items. A <b>TWO-HORSE RACE</b> banner appears when the top two hold 62% or more and are less than 30 points apart; a bigger lead is called one clear leader.</p>
+        <p>The <b>POTENTIAL</b> line says what the agreement of AI(1) and AI(2) has meant. When they pick the same horse: <b>STRONG</b> (the pick's chance is 35% or more and AI(2)'s share 35% or more), <b>GOOD</b> (chance 35% or more, a lower share) or <b>LIMITED</b> (chance under 35%). When they pick different horses, the DISAGREEMENT line names both. Whether the race is a two-horse race or wide open is a separate fact, from how much of the chance the top two horses hold (Shape of the race). On a passed race the badge says what kind of pass it is. <b>NEAR MISS</b>: a good chance or a price above its chance, with one failed check at most. <b>TOO CLOSE</b>: the top two are within 10 points. <b>PRICE TOO SHORT</b>: a morning line under 3-2. PASS alone: not strong enough. <b>POTENTIAL WINNERS</b> then lists the few horses worth reviewing, with the main point for (+) and against (−) each, and the rest are set aside in order of strength, with the horse that has the most early speed marked. A horse with four or more Against items and a chance of 15% or more has its shown chance lowered, with the points shared among its rivals. A set-aside horse can still win. <b>Crossed off</b> horses, also left out of Quick View, are the least likely: a very small share of the race after scratches, or a small share with four or more Against items. A <b>TWO-HORSE RACE</b> banner appears when the top two hold 62% or more and are less than 30 points apart; a bigger lead is called one clear leader.</p>
         <h3>Tiers and percentages</h3>
         <p>Each race shows a tier for its named horse and the share of such horses that won on the cards in the pack: <b>Tier 1</b> DEFINITIVE with a clear #1 in a race that passes the race screen (79%) · <b>Tier 2</b> DEFINITIVE (72%) · <b>Tier 3</b> SOLID PICK (53%) · <b>Tier 4</b> CONDITIONAL, when morning line 2-1 or higher (82%) · <b>Tier 5</b> top pick with HIGH confidence, no win bet (72%) · <b>Tier 6</b> top pick with MODERATE confidence, no win bet (50%) · <b>Tier 7</b> top pick with LOW confidence, no win bet (27%). Confidence is the pick's blended chance, the morning-line price and the board's own chance weighed together: HIGH is 45% or more (such picks won 80% of the time), MODERATE 35% to 45% (52%), LOW under 35% (29%). When AI(2) ranks a different horse first the level drops one step. Tiers 1-3 are bets, Tier 4 only at 2-1 or higher; Tiers 5-7 carry no win-bet edge and say so. These are past results on the pack's cards, which the rules were built from; on new cards expect them to run a few points lower. When you record winners on the race cards, the percentages blend in your own results, and the scorecard at the top of the board shows how each tier, bet type and confidence level is doing.</p>
         <h3>BET — SOLID PICK</h3>
@@ -6063,7 +6063,7 @@ function potentialInfo(rs){
   try {
     const o2 = ai2ModelPick(rs); if (!o2) return null; const top = finalSelection(rs); if (!top) return null;
     const live = (rs.horses || []).filter(h => !isScratchedNow(rs, h)); const n = live.length; if (n < 4) return null;
-    const pc = rscsChances(rs).get(top) || 0, sh = ai2ShareOf(rs, top);
+    const pc = shownChances(rs).get(top) || 0, sh = ai2ShareOf(rs, top);
     const nm = h => '#' + (h.post || '?') + ' ' + h.horse;
     // v4.75: a race with a win bet says what that kind of bet has done, so the line never calls a bet "limited". Over 64 cards: Tier 1-4 bets won 70%, figure-leader bets 41%, allowance-pick bets 40%.
     if (raceHasWinBet(rs)) return null;   // v4.75: the bet banner already states the bet's record; no potential line is added under it
@@ -7194,7 +7194,7 @@ function polishFactsTable(rs, extra, html){
   const t = document.createElement('template'); t.innerHTML = html;
   const table = t.content.querySelector('table.rf-t'); if (!table) return html;
   const trs = [...table.rows]; if (trs.length !== R.rows.length + 1) return html;
-  const m = rscsMap(rs), ch = rscsChances(rs); let sel = null; try { sel = finalSelection(rs); } catch(e){}
+  const m = rscsMap(rs), ch = shownChances(rs); let sel = null; try { sel = finalSelection(rs); } catch(e){}
   const SIGS = reviewSignals(rs);
   let bestRs = Infinity, bestCh = 0;
   R.rows.forEach(f => { const v = m.get(f.h) || {}; if (v.rs != null && v.rs < bestRs) bestRs = v.rs; bestCh = Math.max(bestCh, ch.get(f.h) || 0); });
@@ -8165,7 +8165,7 @@ function hhRC(rc, h){
   try {
     const rs = (window.__ccRaceSummaries || []).find(r => String(r.race).trim() === String(rc.race).trim()); if (!rs) return '<td>\u2014</td><td>\u2014</td>';
     const hh = (rs.horses || []).find(x => x === h) || (rs.horses || []).find(x => String(x.post) === String(h.post) && x.horse === h.horse);
-    const m = rscsMap(rs), ch = rscsChances(rs); const v = hh ? m.get(hh) : null; if (!v) return '<td>\u2014</td><td>\u2014</td>';
+    const m = rscsMap(rs), ch = shownChances(rs); const v = hh ? m.get(hh) : null; if (!v) return '<td>\u2014</td><td>\u2014</td>';
     if (!Number.isFinite(v.rs)) return '<td>\u2014</td><td>\u2014</td>';
     const ranked = [...m.entries()].filter(e => e[1] && Number.isFinite(e[1].rs)).sort((a, b) => a[1].rs - b[1].rs); const rk = ranked.findIndex(e => e[0] === hh) + 1; const c = Math.round(100 * (ch.get(hh) || 0));
     return `<td>${rk || '\u2014'}</td><td>${c}%</td>`;
@@ -8176,6 +8176,18 @@ function hhRC(rc, h){
 // comparison... if 3 or more horses rather than 1 challenger show each"). Challengers = every rival within 5 points
 // of the named horse on blended chance, plus the three-race-average leader if it is not the named horse; if none
 // qualify, the next horse on chance. Facts only.
+// v5.35 (Robert, GP 12/20 R4 Expectations): the chance as SHOWN. A horse with four or more Against items has won about 30% less often than
+// its board chance says, in both halves; every other horse's chance is accurate, so one at 15% or more is lowered by three tenths
+// and the points go to its rivals by morning line, keeping the race at 100% (this scored better than the unadjusted chance in both halves). Every pick, bet and check still
+// uses the board chance itself (chanceOf / rscsChances).
+function loweredSet(rs){ const pc = chanceOf(rs); return new Set((rs.horses || []).filter(h => { try { return !isScratchedNow(rs, h) && (pc(h) || 0) >= 0.15 && (forAgainst(rs, h).A || []).length >= 4; } catch(e){ return false; } })); }
+function shownChanceOf(rs){
+  const pc = chanceOf(rs), low = loweredSet(rs); if (!low.size) return pc;
+  const live = (rs.horses || []).filter(x => !isScratchedNow(rs, x)), mk = mlShareOf(rs); let off = 0; low.forEach(h => { off += 0.3 * pc(h); });
+  const rest = live.filter(h => !low.has(h)); const tot = rest.reduce((a, h) => a + (mk(h) || 0), 0); if (!(tot > 0)) return pc;
+  const m = new Map(live.map(h => [h, low.has(h) ? 0.7 * pc(h) : (pc(h) || 0) + off * (mk(h) || 0) / tot])); return h => m.has(h) ? m.get(h) : pc(h);
+}
+function shownChances(rs){ const f = shownChanceOf(rs); return new Map([...rscsChances(rs).keys()].map(h => [h, f(h) || 0])); }
 function chanceOf(rs){
   const live = (rs.horses || []).filter(x => !isScratchedNow(rs, x));
   let ch = null; try { ch = rscsChances(rs); } catch(e){}
@@ -8231,7 +8243,7 @@ function overLineHTML(rs, sel){
 // AI(1)'s chance, a thin bar for AI(2)'s share when AI(2) is loaded, and a tick for the morning-line share, on a fixed 0-60% scale.
 function raceChanceChartHTML(rs, sel){
   const live = (rs.horses || []).filter(x => !isScratchedNow(rs, x)); if (live.length < 2) return '';
-  const pc = chanceOf(rs);
+  const pc = shownChanceOf(rs);
   const tot = live.reduce((a, x) => { const q = parseOdds(x.mlOddsStr); return a + (q ? 1 / q : 0); }, 0);
   const mk = x => { const q = parseOdds(x.mlOddsStr); return (q && tot) ? (1 / q) / tot : null; };
   const a2on = (typeof ai2Ready === 'function') && ai2Ready();
@@ -8245,7 +8257,7 @@ function raceChanceChartHTML(rs, sel){
   const body = rows.map(h => {
     const c = pc(h), m = mk(h), z = sh(h);
     // v5.09 (Robert: "market over vs chance?"): chance 10+ points above the morning-line share is marked as value
-    const vl = (c != null && m != null && c - m >= 0.10) ? `<span class="qv-val">VALUE +${Math.round((c - m) * 100)}</span>` : '';
+    const vl = (c != null && m != null && c - m >= 0.10 && !loweredSet(rs).has(h)) ? `<span class="qv-val">VALUE +${Math.round((c - m) * 100)}</span>` : '';
     return `<div class="qv-row"><div class="qv-top"><a href="#" class="pp-link qv-name" data-pp-race="${escAttr(String(rs.race).trim())}" data-pp-horse="${escAttr(h.horse)}">#${escHtml(h.post || '?')} ${escHtml(h.horse)}</a>${h === sel ? '<span class="qv-pk">PICK</span>' : ''}${vl}`
       + `<span class="qv-nums"><span class="qv-n qv-c1">${c ? f(c) : '—'}</span>${a2on ? `<span class="qv-n qv-c2">${f(z)}</span>` : ''}<span class="qv-n qv-cm">${f(m)}</span></span></div>`
       + `<div class="qv-track">${grid}${c ? `<div class="qv-b1" style="width:${W(c)}%"></div>` : ''}${z != null ? `<div class="qv-b2" style="width:${W(z)}%"></div>` : ''}${m != null ? `<div class="qv-tk" style="left:${W(m)}%"></div>` : ''}</div></div>`;
@@ -8259,7 +8271,7 @@ function compareTableHTML(rs, sel){
   const c = challengersOf(rs, sel); if (!c.length) return '';
   const cols = [sel, ...c];
   const live = (rs.horses || []).filter(x => !isScratchedNow(rs, x));
-  const pc = chanceOf(rs);
+  const pc = shownChanceOf(rs);
   const rk = (h, fn) => { const r = rankIn(live, h, fn); return r ? ` (#${r.rank}${r.tied ? '=' : ''})` : ''; };
   const itm = h => { const rec = (h.ppRaces || []).slice(0, 4).filter(q => q.fin != null && !isNaN(parseInt(q.fin, 10))); return rec.length ? {v: rec.filter(q => parseInt(q.fin, 10) <= 3).length / rec.length, t: rec.filter(q => parseInt(q.fin, 10) <= 3).length + ' of ' + rec.length} : {v: null, t: 'no starts'}; };
   const signs = h => { try { return pickWarnings(rs, h); } catch(e){ return []; } };
@@ -8313,13 +8325,13 @@ function noBetReason(rs, h){
     const by = live.slice().sort((a, b) => (chm.get(b) || 0) - (chm.get(a) || 0)); const tot = live.reduce((a, x) => a + (chm.get(x) || 0), 0) || 1;
     if (by[0] === h && by[1]){
       const gap = Math.round(((chm.get(h) || 0) - (chm.get(by[1]) || 0)) / tot * 100);
-      if (gap < 30) R.push('leads ' + lab(by[1]) + ' by ' + gap + ' chance points (30 needed)');
+      if (gap < 30) R.push(loweredSet(rs).size ? 'does not lead ' + lab(by[1]) + ' by enough for a clear-leader bet' : 'leads ' + lab(by[1]) + ' by ' + gap + ' chance points (30 needed)');
       else if (h.decimalOdds != null && h.decimalOdds < 2.5) R.push('morning line ' + mlS + ' is under 3-2');
     } else if (by[0] && by[0] !== h) R.push('not the board’s top chance (' + lab(by[0]) + ' is)');
     const a2on = (typeof ai2Ready === 'function') && ai2Ready(); let a2 = null; try { a2 = a2on ? ai2ModelPick(rs) : null; } catch(e){}
     if (a2on && a2 === h){
       const pc = chm.get(h) || 0, sh = ai2ShareOf(rs, h); const need = [];
-      if (pc < 0.35) need.push('chance ' + Math.round(pc * 100) + '% (35% needed)');
+      if (pc < 0.35) need.push('chance ' + Math.round(shownChanceOf(rs)(h) * 100) + '% (35% needed)');
       // v5.17: agreement alone is no longer a bet, so no share is "needed".
       if (need.length) R.push('both engines agree, but ' + need.join(' and '));
     } else if (a2on && a2) R.push('AI(2) picks ' + lab(a2) + ' instead');
@@ -8444,7 +8456,7 @@ function hhDecision(html, rs){
   const sub = tx('.race-hd-sub').replace(/^[\s\u00b7]+/, '');
   let __cc = null; try { __cc = confidenceOf(rs); } catch(e){}
   if (__cc && __cc.close){ for (let k = chips.length - 1; k >= 0; k--) if (/too close to call/i.test(chips[k])) chips.splice(k, 1); chips.unshift('\u2696 Close call'); }
-  try { const sh0 = raceShape(rs); if (sh0 && sh0.kind === 'two') chips.push('\u25d1 Two-horse race'); else if (sh0 && sh0.kind === 'wide') chips.push('\u25cc Wide open'); } catch(e){}
+  try { const sh0 = raceShape(rs, true); if (sh0 && sh0.kind === 'two') chips.push('\u25d1 Two-horse race'); else if (sh0 && sh0.kind === 'wide') chips.push('\u25cc Wide open'); } catch(e){}
   try {
     if (fsh && !isFts){
       const rv0 = readinessVeto(fsh); if (rv0) chips.push('\u2298 No win bet: ' + rv0);
@@ -8501,16 +8513,16 @@ function hhDecision(html, rs){
     + (fsh && !isFts ? layoffNotesHTML(rs, fsh) : '')
     + (!__betNow && fsh ? upsetPlayHTML(rs) : '')
     + (!__betNow && fsh && !isFts ? worthALook(rs, fsh, __a2) : '')
-    + (fsh && !isFts ? (() => { try { const pc = chanceOf(rs)(fsh); const lv = (rs.horses || []).filter(x => !isScratchedNow(rs, x)); const tot = lv.reduce((a, x) => { const q = parseOdds(x.mlOddsStr); return a + (q ? 1 / q : 0); }, 0); const o = parseOdds(fsh.mlOddsStr); const mk = (o && tot) ? (1 / o) / tot : null;
+    + (fsh && !isFts ? (() => { try { const pc = shownChanceOf(rs)(fsh); const lv = (rs.horses || []).filter(x => !isScratchedNow(rs, x)); const tot = lv.reduce((a, x) => { const q = parseOdds(x.mlOddsStr); return a + (q ? 1 / q : 0); }, 0); const o = parseOdds(fsh.mlOddsStr); const mk = (o && tot) ? (1 / o) / tot : null;
         // v4.99 (Robert: "AI(1) chance #1 vs #2 as useful information"): the gap between the board's top two chances.
         // Under 10 points the top two have won about equally often; 20+ points and the top horse has won about half its races.
-        const fn = chanceOf(rs); const byC = lv.slice().sort((a, b) => (fn(b) || 0) - (fn(a) || 0)); const c1 = byC[0], c2 = byC[1];
+        const fn = shownChanceOf(rs); const byC = lv.slice().sort((a, b) => (fn(b) || 0) - (fn(a) || 0)); const c1 = byC[0], c2 = byC[1];
         const gp = (c1 && c2 && fn(c1) != null && fn(c2) != null) ? Math.round((fn(c1) - fn(c2)) * 100) : null;
         const gapTxt = gp == null ? '' : ` \u00b7 Chance #1 vs #2: ${Math.round(fn(c1) * 100)}% vs ${Math.round(fn(c2) * 100)}% (#${escHtml((c2 === fsh ? c1 : c2).post || '?')} ${escHtml((c2 === fsh ? c1 : c2).horse)}), gap ${gp} \u2014 ${gp < 10 ? 'close' : gp < 20 ? 'moderate' : gp < 30 ? 'wide' : 'clear'}`;
         // v5.08 (Robert: "tell me when the morning line is higher than the horse's chance suggests"): the fair price from the board's chance beside the morning line
-        let fairTxt = ''; if (pc != null && pc > 0 && o){ const fair = (1 - pc) / pc, mlTo1 = o - 1; fairTxt = ` \u00b7 Fair price ${oddsFrac(fair)} vs ML ${oddsFrac(mlTo1)}` + (mlTo1 >= fair * 1.5 ? ' \u2014 big overlay' : mlTo1 > fair ? ' \u2014 overlay' : ' \u2014 no overlay'); }
+        let fairTxt = ''; if (pc != null && pc > 0 && o){ const fair = (1 - pc) / pc, mlTo1 = o - 1; fairTxt = ` \u00b7 Fair price ${oddsFrac(fair)} vs ML ${oddsFrac(mlTo1)}` + (loweredSet(rs).has(fsh) ? '' : mlTo1 >= fair * 1.5 ? ' \u2014 big overlay' : mlTo1 > fair ? ' \u2014 overlay' : ' \u2014 no overlay'); }
         if (noRacedRival(rs, fsh)) return `<div class="hhd-supp">The only horse in the race with a past race, so its chance and fair price cannot be judged \u00b7 Market ${mk != null ? Math.round(mk * 100) + '%' : '\u2014'}</div>`;
-        return `<div class="hhd-supp">Chance ${pc != null ? Math.round(pc * 100) + '%' : '\u2014'}${fairTxt} \u00b7 Market ${mk != null ? Math.round(mk * 100) + '%' : '\u2014'}${__a2on ? (__a2 === fsh ? ' \u00b7 AI(2) #1' : ' \u00b7 AI(2) prefers #' + escHtml((__a2 && __a2.post) || '?')) : ''}${__betNow || !__rv ? gapTxt : ''}</div>`; } catch(e){ return ''; } })() : '')
+        return `<div class="hhd-supp">Chance ${pc != null ? Math.round(pc * 100) + '%' : '\u2014'}${fairTxt} \u00b7 Market ${mk != null ? Math.round(mk * 100) + '%' : '\u2014'}${__a2on ? (__a2 === fsh ? ' \u00b7 AI(2) #1' : ' \u00b7 AI(2) prefers #' + escHtml((__a2 && __a2.post) || '?')) : ''}${__betNow || !__rv ? gapTxt : ''}${(() => { if (!loweredSet(rs).has(fsh)) return ''; const f = shownChanceOf(rs); const t = (rs.horses || []).filter(x => !isScratchedNow(rs, x)).sort((a, b) => (f(b) || 0) - (f(a) || 0))[0]; return ' \u00b7 chance lowered for ' + forAgainst(rs, fsh).A.length + ' against items' + (t !== fsh ? ', leaving #' + escHtml(t.post || '?') + ' ' + escHtml(t.horse) + ' higher at ' + Math.round(100 * f(t)) + '%' : ''); })()}</div>`; } catch(e){ return ''; } })() : '')
     + (__betNow ? xb : '')
     + `<a href="#" class="hhd-cmpbtn race-jump" data-goto-facts="${escAttr(race)}">Race Facts · Full comparison ▸</a>`
     + (fsh && !isFts && figurePickOf(rs) === fsh ? lossBoxHTML(rs, fsh) : (__sg ? `<div class="hhd-sg"><b>★ Strong sign:</b> ${escHtml(__sg)}</div>` : ''))
@@ -9264,16 +9276,16 @@ function secondLook(rs){
       if (topE === h && eps(h) > 0) tags.push('top earner per start');
       if (!(h.ppRaces || []).length) tags.push('first-time starter');
       try { if (paceMajorityFor(h).faded === true) tags.push('faded late'); } catch(e){}
-      return {h, pct: Math.round(100 * p), tags};
+      return {h, pct: Math.round(100 * (shownChanceOf(rs)(h) || 0)), tags};
     });
     return {sel, list};
   } catch(e){ return null; }
 }
 function secondLookText(sl){ return sl.list.map(x => '#' + (x.h.post || '?') + ' ' + x.h.horse + ' ' + x.pct + '%' + (x.tags.length ? ' (' + x.tags.join(', ') + ')' : '')).join('; '); }
 // v4.44: the shape of a race, from how much of the board's chance the top two horses hold (the one source for 'two-horse race' and 'wide open')
-function raceShape(rs){
+function raceShape(rs, shown){
   try {
-    const e = [...rscsChances(rs).entries()].sort((a, b) => b[1] - a[1]); const tot = e.reduce((a, x) => a + x[1], 0);
+    const e = [...(shown ? shownChances(rs) : rscsChances(rs)).entries()].sort((a, b) => b[1] - a[1]); const tot = shown ? 1 : e.reduce((a, x) => a + x[1], 0);
     if (e.length < 4 || !(tot > 0)) return null;
     const sh = (e[0][1] + e[1][1]) / tot;
     return {sh, pct: Math.round(100 * sh), a: e[0][0], b: e[1][0], kind: sh >= 0.62 ? ((e[0][1] - e[1][1]) / tot >= 0.30 ? 'one' : 'two') : sh >= 0.52 ? 'lean' : sh >= 0.43 ? 'open' : 'wide'};
@@ -9283,8 +9295,8 @@ function raceShape(rs){
 // 62% or more of the chance and are under 30 points apart (30 is the board's clear-leader line). Not shown when no rival has ever run, since the chance means little there. Display only.
 function twoHorseHTML(rs){
   try {
-    const sh = raceShape(rs); if (!sh || sh.kind !== 'two') return ''; if (noRacedRival(rs, sh.a) || noRacedRival(rs, sh.b)) return '';
-    const pc = chanceOf(rs); const nm = h => `<span class="two-h">#${escHtml(h.post || '?')} ${escHtml(h.horse)} <i>${Math.round((pc(h) || 0) * 100)}%</i></span>`;
+    const sh = raceShape(rs, true); if (!sh || sh.kind !== 'two') return ''; if (noRacedRival(rs, sh.a) || noRacedRival(rs, sh.b)) return '';
+    const pc = shownChanceOf(rs); const nm = h => `<span class="two-h">#${escHtml(h.post || '?')} ${escHtml(h.horse)} <i>${Math.round((pc(h) || 0) * 100)}%</i></span>`;
     return `<div class="ss-l two-race"><b>TWO-HORSE RACE</b>${nm(sh.a)}${nm(sh.b)}</div>`;
   } catch(e){ return ''; }
 }
@@ -9321,14 +9333,14 @@ function reviewList(rs, sel){
   const add = x => { if (x && live.includes(x) && !L.includes(x)) L.push(x); };
   try { const u = upsetPlay(rs); if (u) add(u.h); } catch(e){}
   try { const w = sharpestWorks(rs); if (w && mk(w.h) > 0.08) add(w.h); } catch(e){}
-  return {L, out: live.filter(x => !L.includes(x))};
+  return {L, out: live.filter(x => !L.includes(x)).sort((a, b) => sc(b) - sc(a))};
 }
 function reviewListHTML(rs, sel){
   try {
-    const r = reviewList(rs, sel); if (!r) return ''; const pc = chanceOf(rs); const race = String(rs.race).trim();
+    const r = reviewList(rs, sel); if (!r) return ''; const pc = shownChanceOf(rs); const race = String(rs.race).trim();
     const cut = t => { const x = String(t).replace(/\(shared\)/, '[shared]').replace(/\s*\([^)]*\)/g, '').replace(/:.*$/, '').replace('[shared]', '(shared)').trim(); return x.length > 62 ? x.slice(0, 60).replace(/\s+\S*$/, '') + '\u2026' : x; };
     let sw = null, up = null; try { sw = sharpestWorks(rs); } catch(e){} try { up = upsetPlay(rs); } catch(e){}
-    const a2 = (typeof ai2Ready === 'function' && ai2Ready()) ? ai2ModelPick(rs) : null; const alone = noRacedRival(rs, sel); const sh = raceShape(rs);
+    const a2 = (typeof ai2Ready === 'function' && ai2Ready()) ? ai2ModelPick(rs) : null; const alone = noRacedRival(rs, sel); const sh = raceShape(rs, true);
     if (alone) return '<div class="rv"><div class="rv-h">POTENTIAL WINNERS</div><div class="rv-row"><div class="rv-n">No short list: none of the rivals has ever raced, so none can be set aside.</div></div></div>';
     const row = h => {
       let fa = {F: [], A: []}; try { fa = forAgainst(rs, h); } catch(e){}
@@ -9342,7 +9354,8 @@ function reviewListHTML(rs, sel){
     };
     const two = sh && sh.kind === 'two' && !alone ? '<div class="rv-two">TWO-HORSE RACE \u00b7 #' + escHtml(sh.a.post || '?') + ' and #' + escHtml(sh.b.post || '?') + '</div>' : '';
     return `<div class="rv"><div class="rv-h">POTENTIAL WINNERS <span>review ${r.L.length} of ${r.L.length + r.out.length}</span></div>${two}${r.L.map(row).join('')}`
-      + (() => { const X = crossedOff(rs, sel).filter(h => r.out.includes(h)), Y = r.out.filter(h => !X.includes(h)); const nm = a => a.map(h => '#' + escHtml(h.post || '?') + ' ' + escHtml(h.horse)).join(' \u00b7 ');
+      + (() => { const X = crossedOff(rs, sel).filter(h => r.out.includes(h)), Y = r.out.filter(h => !X.includes(h)); const lv = (rs.horses || []).filter(x => !isScratchedNow(rs, x)); const mq = Math.max(0, ...lv.map(x => x.quirin || 0));
+          const nm = a => a.map(h => '#' + escHtml(h.post || '?') + ' ' + escHtml(h.horse) + (mq > 0 && (h.quirin || 0) === mq ? ' (most early speed)' : '')).join(' \u00b7 ');
           return (Y.length ? `<div class="rv-out"><b>Set aside:</b> ${nm(Y)}</div>` : '') + (X.length ? `<div class="rv-out rv-x"><b>Crossed off:</b> ${nm(X)}</div>` : ''); })() + '</div>';
   } catch(e){ return ''; }
 }
@@ -10024,7 +10037,7 @@ function selectionSummaryHTML(rs){
   // v4.82: with no bet, the named horse comes from finalSelection, the same source as the Race facts header and the tier line
   let __fs = null; try { __fs = finalSelection(rs); } catch(e){}
   const sel = (pl && pl.win && pl.v && pl.v.h) ? pl.v.h : (xb.length ? xb[0].h : (__fs || __fp || (reviewed ? reviewed[0] : rf[0].h)));
-  const pct = h => Math.round(100 * (ch.get(h) || 0));
+  const __sc = shownChances(rs); const pct = h => Math.round(100 * (__sc.get(h) || 0));
   const top = rf[0];
   const v = m.get(sel) || {}; const fa = forAgainst(rs, sel);
   let how = '';
@@ -10046,7 +10059,7 @@ function selectionSummaryHTML(rs){
   // v4.44 (Robert, 31 Oct): how much of the chance the top two hold says whether this is a two-horse race or wide open (Race facts only; no pick or bet changes)
   let shapeLine = '';
   try {
-    const __s = raceShape(rs);
+    const __s = raceShape(rs, true);
     if (__s){
       const nm = h => '#' + (h.post || '?') + ' ' + h.horse;
       const txt = __s.kind === 'two' ? 'Two-horse race on the board\u2019s numbers: ' + nm(__s.a) + ' and ' + nm(__s.b) + ' hold ' + __s.pct + '% of the chance between them.'
@@ -11188,7 +11201,7 @@ function buildCardPdf(){
       if (card.classList.contains('hhd-fts')) text('NO PICK   (first-time starter #' + q('.hhd-no').replace('#', '') + ' ' + q('.hhd-name') + ' leads the ranking, ML ' + q('.hhd-ml') + ')', 12, 'F2');
       else text('#' + q('.hhd-no').replace('#', '') + ' ' + q('.hhd-name') + '   ML ' + q('.hhd-ml') + '   chance ' + q('.hhd-share b'), 13, 'F2');
       text(q('.hhd-lab'), 8.5, 'F1');
-      try { const rp = reviewedPick(rs); if (rp && rp.from && !/BET SELECTION/.test(q('.hhd-lab'))){ const cm = rscsChances(rs); const pc = h => Math.round(100 * (cm.get(h) || 0)); text('Close call: the pick moved from #' + (rp.from.post || '?') + ' ' + rp.from.horse + ' (' + pc(rp.from) + '%) to #' + (rp.h.post || '?') + ' ' + rp.h.horse + ' (' + pc(rp.h) + '%), which ' + rp.why + '.', 9, 'F1'); } } catch(e){}
+      try { const rp = reviewedPick(rs); if (rp && rp.from && !/BET SELECTION/.test(q('.hhd-lab'))){ const cm = shownChances(rs); const pc = h => Math.round(100 * (cm.get(h) || 0)); text('Close call: the pick moved from #' + (rp.from.post || '?') + ' ' + rp.from.horse + ' (' + pc(rp.from) + '%) to #' + (rp.h.post || '?') + ' ' + rp.h.horse + ' (' + pc(rp.h) + '%), which ' + rp.why + '.', 9, 'F1'); } } catch(e){}
       try {
         const sg = reviewSignals(rs);
         if (sg){ const short = t => t.replace("AI(2)'S PICK", "AI(2) pick").replace('MORNING-LINE FAVOURITE', 'ML favourite').replace('TOP EARNER PER START', 'top earner').replace('#1 RANK SCORE', '#1 rank score').replace('#1 ABILITY', '#1 ability').replace('#1 READINESS', '#1 readiness').replace('#1 CHANCE', '#1 chance');
@@ -11204,7 +11217,7 @@ function buildCardPdf(){
     } else { text(card ? card.textContent : 'No decision card', 9, 'F1'); }
     gap(3);
     try {
-      const m = rscsMap(rs), ch = rscsChances(rs); const ranked = [...m.entries()].filter(e => e[1] && Number.isFinite(e[1].rs)).sort((a, b) => a[1].rs - b[1].rs); const rank = new Map(ranked.map((e, i) => [e[0], i + 1]));
+      const m = rscsMap(rs), ch = shownChances(rs); const ranked = [...m.entries()].filter(e => e[1] && Number.isFinite(e[1].rs)).sort((a, b) => a[1].rs - b[1].rs); const rank = new Map(ranked.map((e, i) => [e[0], i + 1]));
       const order = live.slice().sort((a, b) => (rank.get(a) || 99) - (rank.get(b) || 99) || a.decimalOdds - b.decimalOdds);
       const pad = (v, n, left) => { v = pdfClean(v); v = v.length > n ? v.slice(0, n) : v; return left ? v.padStart(n) : v.padEnd(n); };
       text(pad('Rk', 3) + pad('Post', 5) + pad('Horse', 26) + pad('ML', 7, true) + pad('Chance', 8, true) + pad('RS', 5, true) + pad('CS', 4, true) + pad('For/Ag', 9, true), 8, 'F3');
@@ -11275,7 +11288,7 @@ renderRows();
 
 ;window.__obMainLoaded=true;
 </script>
-  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">Overlay Board v5.34 · released 24 December 2026 · build 2026-12-24-b</div>
+  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">Overlay Board v5.35 · released 24 December 2026 · build 2026-12-24-c</div>
 <div id="errBar" class="no-print">
   <div id="errBarMsg"></div>
   <div class="eb-actions">
