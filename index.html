@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Overlay Board v5.38 — Race Card Reader</title>
+<title>Overlay Board v5.39 — Race Card Reader</title>
 <!-- crossorigin lets the browser hand us the REAL message if this script
      throws. Without it every failure inside it arrives as a bare
      "Script error." with no file or line, which is what the red bar was
@@ -1310,6 +1310,7 @@
 .rv-row{padding:8px 12px;border-top:1px solid #ece3cb}
 .rv-top{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
 .rv-nm{font-weight:800;font-size:16px;color:#1b3a2b}
+.fdec{margin:10px 0;padding:10px 12px;border-radius:8px;font-size:16px;line-height:1.4}.fdec-b{background:#dcefe2;color:#1d5a35}.fdec-p{background:#f6e3df;color:#9a2f22}
 .cln{border:2px solid #1d5a35;background:#eef7f0;border-radius:10px;padding:9px 12px;margin:8px 0 12px}.cln-l{font-family:var(--mono);font-size:13px;font-weight:800;color:#1d5a35;letter-spacing:.04em}.cln-w{font-size:15px;line-height:1.4;margin:3px 0}
 .rv-d{padding:9px 12px;border-top:2px solid #1b3a2b;font-size:15px;line-height:1.4;background:#fff3cf}
 .rv-tag{font-size:11px;font-weight:800;background:#1b3a2b;color:#fff;border-radius:4px;padding:1px 6px}
@@ -1428,7 +1429,7 @@ details.hhf>summary::-webkit-details-marker{display:none}details.hhf>summary::be
 <body>
 <div class="wrap">
   <header>
-    <p class="eyebrow">Handicapping utility · <span class="ver">v5.38</span> · released 25 December 2026</p>
+    <p class="eyebrow">Handicapping utility · <span class="ver">v5.39</span> · released 25 December 2026</p>
     <h1><span class="flap">O</span><span class="flap">v</span><span class="flap">e</span><span class="flap">r</span><span class="flap">l</span><span class="flap">a</span><span class="flap">y</span> <span class="flap">B</span><span class="flap">o</span><span class="flap">a</span><span class="flap">r</span><span class="flap">d</span></h1>
     <p class="tagline">Upload a Brisnet data file (.DRF, .csv or .zip). Overlay Board lays out the whole card: past performances, scratches, money moves, and where the board likes a horse.</p>
   </header>
@@ -8603,11 +8604,11 @@ function hhLayoutFacts(){
     let body = `<div class="hhf-body"><div class="hhf-head">${rl ? escHtml(rl.textContent.replace(/\s+/g, ' ').replace(/\s*\u00b7?\s*Board pick.*$/, '')) : 'Race ' + escHtml(race)}</div>`
       + (el.querySelector('.dc-type') ? el.querySelector('.dc-type').outerHTML : '')
       + `<div class="hhf-links"><a href="#" class="race-jump" data-goto-pick="${escAttr(race)}">\u25c2 Decision</a> <a href="#" class="race-jump" data-goto-card="${escAttr(race)}">Full field \u25b8</a></div>`;
-    try { const rsC = (window.__ccRaceSummaries || []).find(r => String(r.race).trim() === race); const selC = rsC ? finalSelection(rsC) : null; if (rsC) body += raceChanceChartHTML(rsC, selC); if (selC && (selC.ppRaces || []).length) body += compareTableHTML(rsC, selC); } catch(e){}
+    try { const rsC = (window.__ccRaceSummaries || []).find(r => String(r.race).trim() === race); const selC = rsC ? finalSelection(rsC) : null; if (rsC) body += factsDecisionHTML(rsC, selC) + raceChanceChartHTML(rsC, selC); if (selC && (selC.ppRaces || []).length) body += compareTableHTML(rsC, selC); } catch(e){}
     let oldRoot = null; if (old[race]){ const t = document.createElement('template'); t.innerHTML = old[race]; oldRoot = t.content.firstElementChild; }
     if (oldRoot){
       const keep = [];
-      oldRoot.querySelectorAll('.pace-flag, .dis, .dc-box, .dc-key').forEach(n => keep.push(n));
+      oldRoot.querySelectorAll('.pace-flag, .dis, .dc-box:not(.b-play):not(.b-noplay), .dc-key').forEach(n => keep.push(n));   // v5.39 (Robert, GP 12/26 R1: "Pass... bet definitive?"): the old figure-favourite bet boxes ran before the pre-bet checks and could contradict the decision
       // v4.72 (Robert: "whose CORE is referenced"): the key-figures line is rebuilt for the board's pick, with its name; the saved card carried the older figure favourite's line
       try { const rs0 = (window.__ccRaceSummaries || []).find(r => String(r.race).trim() === race); const sel = rs0 ? finalSelection(rs0) : null;
         if (sel && !isScratchedNow(rs0, sel)){ for (let i = keep.length - 1; i >= 0; i--) if (keep[i].classList && keep[i].classList.contains('dc-key')) keep.splice(i, 1);
@@ -9419,6 +9420,12 @@ function crossedOff(rs, sel){
 // v5.38 (Robert, 25 Dec: "how to make a decision among them ... looking for more opportunities"): CLEAN HORSE. In a passed race, when exactly one of the pick and the
 // next horses by share has no Against items, and it is not the pick, it is the bet: three or more past races on file, morning line 3-2 or longer.
 // Chosen on the pool's early half and it held on the late half; nearby versions (bigger or smaller lists, the whole field) agree.
+function factsDecisionHTML(rs, sel){
+  try {
+    if (!sel) return ''; const nm = h => '#' + escHtml(h.post || '?') + ' ' + escHtml(h.horse); const pl = racePlan(rs), bet = !!(pl && pl.win) || extraBets(rs).length > 0, c = bet ? null : cleanHorse(rs);
+    return `<div class="fdec ${bet || c ? 'fdec-b' : 'fdec-p'}"><b>${bet ? 'BET' : c ? 'BET \u00b7 CLEAN HORSE' : 'PASS'}</b> ${bet ? nm(sel) + ' to win' : c ? nm(c) + ' to win; top pick ' + nm(sel) + ' is passed' : 'top pick ' + nm(sel)}</div>`;
+  } catch(e){ return ''; }
+}
 function reviewCore(rs, sel){
   const live = (rs.horses || []).filter(x => !isScratchedNow(rs, x)); if (!sel || live.length < 4) return [];
   const pc = chanceOf(rs), mk = mlShareOf(rs); const sc = x => 0.25 * (pc(x) || 0) + 0.75 * mk(x);
@@ -11412,7 +11419,7 @@ renderRows();
 
 ;window.__obMainLoaded=true;
 </script>
-  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">Overlay Board v5.38 · released 25 December 2026 · build 2026-12-25-a</div>
+  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">Overlay Board v5.39 · released 25 December 2026 · build 2026-12-25-b</div>
 <div id="errBar" class="no-print">
   <div id="errBarMsg"></div>
   <div class="eb-actions">
