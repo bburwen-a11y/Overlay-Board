@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Overlay Board v5.39 — Race Card Reader</title>
+<title>Overlay Board v5.40 — Race Card Reader</title>
 <!-- crossorigin lets the browser hand us the REAL message if this script
      throws. Without it every failure inside it arrives as a bare
      "Script error." with no file or line, which is what the red bar was
@@ -1311,6 +1311,8 @@
 .rv-top{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
 .rv-nm{font-weight:800;font-size:16px;color:#1b3a2b}
 .fdec{margin:10px 0;padding:10px 12px;border-radius:8px;font-size:16px;line-height:1.4}.fdec-b{background:#dcefe2;color:#1d5a35}.fdec-p{background:#f6e3df;color:#9a2f22}
+.pp-ag{margin:6px 0 10px;padding:8px 12px;border-left:4px solid #9a2f22;background:#f8ecea;font-size:14px;line-height:1.45;color:#5a1f1f}.pp-ag ul{margin:3px 0 0;padding-left:18px}.pp-ag-n{margin-top:5px}.pp-ag0{border-color:#1d5a35;background:#eef7f0;color:#1d5a35}
+.pp-table tr.pp-fade td{background:#f6dcd6}.pp-fd{color:#9a2f22;font-weight:700;white-space:nowrap}
 .cln{border:2px solid #1d5a35;background:#eef7f0;border-radius:10px;padding:9px 12px;margin:8px 0 12px}.cln-l{font-family:var(--mono);font-size:13px;font-weight:800;color:#1d5a35;letter-spacing:.04em}.cln-w{font-size:15px;line-height:1.4;margin:3px 0}
 .rv-d{padding:9px 12px;border-top:2px solid #1b3a2b;font-size:15px;line-height:1.4;background:#fff3cf}
 .rv-tag{font-size:11px;font-weight:800;background:#1b3a2b;color:#fff;border-radius:4px;padding:1px 6px}
@@ -1429,7 +1431,7 @@ details.hhf>summary::-webkit-details-marker{display:none}details.hhf>summary::be
 <body>
 <div class="wrap">
   <header>
-    <p class="eyebrow">Handicapping utility · <span class="ver">v5.39</span> · released 25 December 2026</p>
+    <p class="eyebrow">Handicapping utility · <span class="ver">v5.40</span> · released 25 December 2026</p>
     <h1><span class="flap">O</span><span class="flap">v</span><span class="flap">e</span><span class="flap">r</span><span class="flap">l</span><span class="flap">a</span><span class="flap">y</span> <span class="flap">B</span><span class="flap">o</span><span class="flap">a</span><span class="flap">r</span><span class="flap">d</span></h1>
     <p class="tagline">Upload a Brisnet data file (.DRF, .csv or .zip). Overlay Board lays out the whole card: past performances, scratches, money moves, and where the board likes a horse.</p>
   </header>
@@ -9136,6 +9138,11 @@ function claimingPriceMove(h){
   const last = (h.ppRaces || [])[0]; if (!last) return null; const a = px(last.classTxt), b = px(h.raceClassTxt); if (!a || !b) return null;
   return {last: a, today: b, up: (b - a) / a};
 }
+// v5.40 (Robert, GP 12/26 R3 Dorothy: "Against? Where?"): the same 2+ length test, one race at a time, so the past performances can mark the races behind the item.
+function fadeInRace(q){
+  if (!q || q.strPos == null || q.finPos == null || q.strBtn == null || q.finBtn == null) return null;
+  const lost = (q.finPos === 1 ? -q.finBtn : q.finBtn) - (q.strPos === 1 ? -q.strBtn : q.strBtn); return lost >= 2 ? {lost, from: q.strPos === 1 ? 'led' : (Math.round(q.strBtn * 4) / 4) + 'L'} : null;
+}
 function lateFade(h){
   const L = (h.ppRaces || []).slice(0, 4); let n = 0, worst = 0, seen = 0;
   L.forEach(q => { if (q.strPos == null || q.finPos == null || q.strBtn == null || q.finBtn == null) return; seen++;
@@ -9340,6 +9347,11 @@ function passKind(rs, h){
 // v5.36 (Robert, GP 12/20 R4 The Big Thief): the rider who rode this horse last time is on a rival today. Picks in that spot have won less often
 // than their chance in both halves, so the card says so, and in a passed race the rival he moved to always joins the review list. Display only:
 // moving the pick to that rival, or to the horse with the best last two figures, did worse than keeping the pick.
+function againstListHTML(rs, h){
+  let A = []; try { A = forAgainst(rs, h).A || []; } catch(e){} if (!A.length) return (h.ppRaces || []).length ? '<div class="pp-ag pp-ag0"><b>0 against</b></div>' : '';
+  const fades = A.some(a => /^beaten farther at the finish/.test(a));
+  return '<div class="pp-ag"><b>' + A.length + ' against:</b><ul>' + A.map(a => '<li>' + escHtml(a) + '</li>').join('') + '</ul>' + (fades ? '<div class="pp-ag-n">Shaded races below: BTN shows lengths behind at the stretch call \u2192 at the finish.</div>' : '') + '</div>';
+}
 function riderToday(h){ return (h.riderChange ? h.riderChange.to : h.jockey) || ''; }
 function riderMove(rs, h){
   try {
@@ -10945,8 +10957,9 @@ function paceShapeText(p){
 function ppHorseBlock(h, race, standalone, inModal){
   const wpsSets = raceRunnerSets(race);
   const todayRider = (h.riderChange ? h.riderChange.to : h.jockey) || '';
+  const __fd = new Map(); if (lateFade(h).seen >= 3 && lateFade(h).n >= 2) (h.ppRaces || []).slice(0, 4).forEach(p => { const f = fadeInRace(p); if (f) __fd.set(p, f); });
   const races = (h.ppRaces || []).map(p => `
-    <tr><td>${fmtPPDate(p.date)}</td><td>${escHtml(p.track||'')}</td><td>${fmtDistY(p.distYds)}${/^[Tt]$/.test(p.surf||'') ? '<span class="pp-turf" title="run on turf">T</span>' : ''}</td><td class="pp-class">${escHtml(p.classTxt || fmtClass(p.rtype, p.claim))}${classLadder(p, h)}</td><td class="pp-post">${(p.pastPost != null && p.pastField != null && p.pastPost >= 1 && p.pastPost <= p.pastField) ? `${p.pastPost}<span class="pp-of">/${p.pastField}</span>` : ''}</td><td>${escHtml(p.fin||'')}</td><td>${p.margin != null ? (p.won ? '<span class="pp-wonby">won ' + p.margin + 'L</span>' : p.margin + 'L') : ''}</td><td class="pp-run">${escHtml(runLineText(p)).replace(/ of (\d+)$/, '<span class="pp-of"> of $1</span>')}</td><td class="pp-spd">${p.spd != null && p.spd > 0 ? p.spd : ''}</td><td class="pp-pace">${escHtml(paceCallsText(p))}${paceShapeText(p) ? `<br><span class="pp-of">${escHtml(paceShapeText(p))}</span>` : ''}</td><td class="pp-jky-cell">${p.jky ? (sameJockey(p.jky, todayRider) ? `<b class="pp-jky-same" title="today's rider">${escHtml(p.jky)}</b>` : escHtml(p.jky)) : ''}</td><td>${escHtml((p.comment||'').slice(0,36))}</td><td class="pp-wps">${wpsCell([p.winner, p.second, p.third], wpsSets)}</td></tr>`).join('');
+    <tr${__fd.has(p) ? ' class="pp-fade"' : ''}><td>${fmtPPDate(p.date)}</td><td>${escHtml(p.track||'')}</td><td>${fmtDistY(p.distYds)}${/^[Tt]$/.test(p.surf||'') ? '<span class="pp-turf" title="run on turf">T</span>' : ''}</td><td class="pp-class">${escHtml(p.classTxt || fmtClass(p.rtype, p.claim))}${classLadder(p, h)}</td><td class="pp-post">${(p.pastPost != null && p.pastField != null && p.pastPost >= 1 && p.pastPost <= p.pastField) ? `${p.pastPost}<span class="pp-of">/${p.pastField}</span>` : ''}</td><td>${escHtml(p.fin||'')}</td><td>${__fd.has(p) ? '<span class="pp-fd">' + __fd.get(p).from + ' \u2192</span> ' : ''}${p.margin != null ? (p.won ? '<span class="pp-wonby">won ' + p.margin + 'L</span>' : p.margin + 'L') : ''}</td><td class="pp-run">${escHtml(runLineText(p)).replace(/ of (\d+)$/, '<span class="pp-of"> of $1</span>')}</td><td class="pp-spd">${p.spd != null && p.spd > 0 ? p.spd : ''}</td><td class="pp-pace">${escHtml(paceCallsText(p))}${paceShapeText(p) ? `<br><span class="pp-of">${escHtml(paceShapeText(p))}</span>` : ''}</td><td class="pp-jky-cell">${p.jky ? (sameJockey(p.jky, todayRider) ? `<b class="pp-jky-same" title="today's rider">${escHtml(p.jky)}</b>` : escHtml(p.jky)) : ''}</td><td>${escHtml((p.comment||'').slice(0,36))}</td><td class="pp-wps">${wpsCell([p.winner, p.second, p.third], wpsSets)}</td></tr>`).join('');
   const works = (h.ppWorks || []).slice(0, PP_WORK_LIMIT).map(w => {
     const bullet = (w.time || '').trim().startsWith('-');
     return `${bullet ? '● ' : ''}${fmtPPDate(w.date)} ${escHtml(w.track||'')} ${escHtml((w.time||'').replace('-',''))} ${escHtml(w.desc||'')}`;
@@ -10972,7 +10985,7 @@ function ppHorseBlock(h, race, standalone, inModal){
     ${classMoveLine(h)}
     ${breedingLine(h)}
     ${ppRecordLine(h)}
-    ${(() => { const q = (window.__ccRaceSummaries || []).find(r => String(r.race).trim() === String(race).trim()); const hh = q && ((q.horses || []).find(x => x === h) || (q.horses || []).find(x => x.horse === h.horse)); if (!hh) return ''; const p = ppRankText(q, hh); return (p ? '<div class="pp-power"><b>Prime Power for today:</b> ' + escHtml(p) + '</div>' : '') + riderMoveHTML(q, hh); })()}
+    ${(() => { const q = (window.__ccRaceSummaries || []).find(r => String(r.race).trim() === String(race).trim()); const hh = q && ((q.horses || []).find(x => x === h) || (q.horses || []).find(x => x.horse === h.horse)); if (!hh) return ''; const p = ppRankText(q, hh); return (p ? '<div class="pp-power"><b>Prime Power for today:</b> ' + escHtml(p) + '</div>' : '') + riderMoveHTML(q, hh) + againstListHTML(q, hh); })()}
     ${races ? `<div class="pp-section">Last ${(h.ppRaces||[]).length} starts${h.ltStarts != null && h.ltStarts > (h.ppRaces||[]).length ? ` <span style="text-transform:none;letter-spacing:0;font-weight:400;">(of ${h.ltStarts} career — the data file carries 10)</span>` : ''}</div>
     <div class="pp-table-wrap"><table class="pp-table"><thead><tr><th>Date</th><th>Trk</th><th>Dist</th><th>Class</th><th title="Post position that day, and the number of starters. Validated on 8,182 past starts.">PP</th><th>Fin</th><th>Btn</th><th title="Running position at the first call, second call, stretch call and finish, with the number of starters">Run</th><th title="BRIS speed rating for that race, as supplied by the data file">Spd</th><th title="BRIS pace-call figures for that race: 2-call, 4-call, 6-call, 8-call, late pace, in order supplied. The shape word beside them is read from lengths behind at the second call against the finish, not from these figures.">Pace</th><th title="Who rode that day. Bold = the rider on the horse today, so the horse's record for this rider can be read against its record for others.">Jky</th><th>Trip comment</th><th title="Who finished first, second and third in that race. Highlighted = a contender in today's race; bold = another runner in it.">W / P / S</th></tr></thead><tbody>${races}</tbody></table></div>` : `<p class="pp-sub">No past races in the data file — first-time starter.</p>`}
     ${riderSplitLine(h)}
@@ -11419,7 +11432,7 @@ renderRows();
 
 ;window.__obMainLoaded=true;
 </script>
-  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">Overlay Board v5.39 · released 25 December 2026 · build 2026-12-25-b</div>
+  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">Overlay Board v5.40 · released 25 December 2026 · build 2026-12-25-c</div>
 <div id="errBar" class="no-print">
   <div id="errBarMsg"></div>
   <div class="eb-actions">
