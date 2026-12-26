@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Overlay Board v5.42 — Race Card Reader</title>
+<title>Overlay Board v5.43 — Race Card Reader</title>
 <!-- crossorigin lets the browser hand us the REAL message if this script
      throws. Without it every failure inside it arrives as a bare
      "Script error." with no file or line, which is what the red bar was
@@ -1435,7 +1435,7 @@ details.hhf>summary::-webkit-details-marker{display:none}details.hhf>summary::be
 <div id="obBusy" class="ob-busy no-print" role="status" aria-live="polite" hidden><div class="ob-busy-b"><div class="ob-spin"></div><div class="ob-busy-t">Please wait</div><div class="ob-busy-s" id="obBusyStep">Building the card</div></div></div>
 <div class="wrap">
   <header>
-    <p class="eyebrow">Handicapping utility · <span class="ver">v5.42</span> · released 25 December 2026</p>
+    <p class="eyebrow">Handicapping utility · <span class="ver">v5.43</span> · released 25 December 2026</p>
     <h1><span class="flap">O</span><span class="flap">v</span><span class="flap">e</span><span class="flap">r</span><span class="flap">l</span><span class="flap">a</span><span class="flap">y</span> <span class="flap">B</span><span class="flap">o</span><span class="flap">a</span><span class="flap">r</span><span class="flap">d</span></h1>
     <p class="tagline">Upload a Brisnet data file (.DRF, .csv or .zip). Overlay Board lays out the whole card: past performances, scratches, money moves, and where the board likes a horse.</p>
   </header>
@@ -1510,7 +1510,7 @@ details.hhf>summary::-webkit-details-marker{display:none}details.hhf>summary::be
     <div class="status no-print" id="printStatus"></div>
 
     <div class="tabbar no-print" id="tabbar" style="display:none;">
-      <button data-tab="picks" id="tabPicks" class="on">Decisions<span class="tab-count" id="pickCount" title="races with a win bet: a tier win bet, a figure-leader win bet or an allowance win bet">0</span></button>
+      <button data-tab="picks" id="tabPicks" class="on">Decisions<span class="tab-count" id="pickCount" title="races with a win bet">0</span></button>
       <button data-tab="field">Race card</button>
       <button data-tab="facts">Race facts</button>
       <button data-tab="help">Help</button>
@@ -8277,6 +8277,7 @@ function overLineHTML(rs, sel){
 // v5.02 (Robert: AI(2)'s "Quick View" reads better). Horses ranked by the board's chance. Each row: the three numbers, a thick bar for
 // AI(1)'s chance, a thin bar for AI(2)'s share when AI(2) is loaded, and a tick for the morning-line share, on a fixed 0-60% scale.
 function raceChanceChartHTML(rs, sel){
+  const __bh = (altPlay(rs) || {}).h || null;
   const live = (rs.horses || []).filter(x => !isScratchedNow(rs, x)); if (live.length < 2) return '';
   const pc = shownChanceOf(rs);
   const tot = live.reduce((a, x) => { const q = parseOdds(x.mlOddsStr); return a + (q ? 1 / q : 0); }, 0);
@@ -8293,7 +8294,7 @@ function raceChanceChartHTML(rs, sel){
     const c = pc(h), m = mk(h), z = sh(h);
     // v5.09 (Robert: "market over vs chance?"): chance 10+ points above the morning-line share is marked as value
     const vl = (c != null && m != null && c - m >= 0.10 && !loweredSet(rs).has(h)) ? `<span class="qv-val">VALUE +${Math.round((c - m) * 100)}</span>` : '';
-    return `<div class="qv-row"><div class="qv-top"><a href="#" class="pp-link qv-name" data-pp-race="${escAttr(String(rs.race).trim())}" data-pp-horse="${escAttr(h.horse)}">#${escHtml(h.post || '?')} ${escHtml(h.horse)}</a>${h === sel ? '<span class="qv-pk">PICK</span>' : ''}${vl}`
+    return `<div class="qv-row"><div class="qv-top"><a href="#" class="pp-link qv-name" data-pp-race="${escAttr(String(rs.race).trim())}" data-pp-horse="${escAttr(h.horse)}">#${escHtml(h.post || '?')} ${escHtml(h.horse)}</a>${h === __bh ? '<span class="qv-pk">BET</span>' : h === sel ? '<span class="qv-pk">' + (__bh ? 'PASSED PICK' : 'PICK') + '</span>' : ''}${vl}`
       + `<span class="qv-nums"><span class="qv-n qv-c1">${c ? f(c) : '—'}</span>${a2on ? `<span class="qv-n qv-c2">${f(z)}</span>` : ''}<span class="qv-n qv-cm">${f(m)}</span></span></div>`
       + `<div class="qv-track">${grid}${c ? `<div class="qv-b1" style="width:${W(c)}%"></div>` : ''}${z != null ? `<div class="qv-b2" style="width:${W(z)}%"></div>` : ''}${m != null ? `<div class="qv-tk" style="left:${W(m)}%"></div>` : ''}</div></div>`;
   }).join('');
@@ -8303,8 +8304,8 @@ function raceChanceChartHTML(rs, sel){
 }
 function compareTableHTML(rs, sel){
   if (!sel) return '';
-  const c = challengersOf(rs, sel); if (!c.length) return '';
-  const cols = [sel, ...c];
+  const al = altPlay(rs), bh = al ? al.h : null; let c = challengersOf(rs, sel).filter(h => h !== bh); if (!c.length && !bh) return '';
+  const cols = bh ? [bh, sel, ...c].slice(0, 5) : [sel, ...c];
   const live = (rs.horses || []).filter(x => !isScratchedNow(rs, x));
   const pc = shownChanceOf(rs);
   const rk = (h, fn) => { const r = rankIn(live, h, fn); return r ? ` (#${r.rank}${r.tied ? '=' : ''})` : ''; };
@@ -8329,17 +8330,17 @@ function compareTableHTML(rs, sel){
     ['Rider', null, h => { const r = riderToday(h), m = riderMove(rs, h); return (r ? riderName(r) : '\u2014') + (m ? ' (last rider now on #' + (m.to.post || '?') + ')' : ''); }],
     ['Loss signs', h => -signs(h).length, h => signs(h).length + ' of 5'],
   ];
-  const head = `<tr><th></th>${cols.map((h, i) => `<th>${i === 0 ? 'PICK' : 'CHALLENGER'}<br>#${escHtml(h.post || '?')} ${escHtml(h.horse)}</th>`).join('')}</tr>`;
+  const head = `<tr><th></th>${cols.map((h, i) => `<th>${h === bh ? 'BET' : h === sel ? (bh ? 'PASSED PICK' : 'PICK') : 'CHALLENGER'}<br>#${escHtml(h.post || '?')} ${escHtml(h.horse)}</th>`).join('')}</tr>`;
   const body = rows.map(([lab, val, txt]) => {
     let best = null; if (val){ const vs = cols.map(h => val(h)).filter(v => v != null && !isNaN(v)); if (vs.length > 1) best = Math.max(...vs); }
     return `<tr><td>${escHtml(lab)}</td>${cols.map(h => { const v = val ? val(h) : null; const b = best != null && v === best && cols.filter(x => val(x) === best).length < cols.length; return `<td${b ? ' class="cmp-best"' : ''}>${escHtml(txt(h))}</td>`; }).join('')}</tr>`;
   }).join('');
   const notes = cols.map(h => { const w = signs(h); return w.length ? `#${escHtml(h.post || '?')} ${escHtml(h.horse)}: ${escHtml(w.join('; '))}` : ''; }).filter(Boolean);
   const sg = (typeof pickStrongSign === 'function') ? pickStrongSign(rs, sel) : '';
-  return `<div class="cmp"><div class="cmp-h">FULL COMPARISON \u00b7 #${escHtml(sel.post || '?')} ${escHtml(sel.horse)} over ${c.map(h => '#' + escHtml(h.post || '?') + ' ' + escHtml(h.horse)).join(', ')}</div>`
+  return `<div class="cmp"><div class="cmp-h">FULL COMPARISON \u00b7 #${escHtml(cols[0].post || '?')} ${escHtml(cols[0].horse)} over ${cols.slice(1).map(h => '#' + escHtml(h.post || '?') + ' ' + escHtml(h.horse)).join(', ')}</div>`
     + `<div class="cmp-wrap"><table class="cmp-t">${head}${body}</table></div>`
     + (notes.length ? `<div class="cmp-n"><b>Loss signs:</b> ${notes.join(' \u00b7 ')}</div>` : '')
-    + riderMoveHTML(rs, sel)
+    + riderMoveHTML(rs, bh || sel)
     + (sg ? `<div class="cmp-n"><b>\u2605 Strong sign:</b> ${escHtml(sg)}</div>` : '')
     + `</div>`;
 }
@@ -8619,8 +8620,8 @@ function hhLayoutFacts(){
   const frag = document.createDocumentFragment();
   src.forEach(({race, el}) => {
     const d = document.createElement('details'); d.className = 'hhf race-anchor-target'; d.id = 'facts-r' + race; if (openNow.has(d.id)) d.open = true;
-    const rl = el.querySelector('.dc-race'), call = rl ? (rl.textContent.match(/Board pick.*$/) || [''])[0].replace(/^Board pick/, 'Pick') : '';
-    let body = `<div class="hhf-body"><div class="hhf-head">${rl ? escHtml(rl.textContent.replace(/\s+/g, ' ').replace(/\s*\u00b7?\s*Board pick.*$/, '')) : 'Race ' + escHtml(race)}</div>`
+    const rl = el.querySelector('.dc-race'), call = rl ? (rl.textContent.match(/Board (?:pick|bet).*$/) || [''])[0].replace(/^Board pick/, 'Pick').replace(/^Board bet/, 'Bet') : '';
+    let body = `<div class="hhf-body"><div class="hhf-head">${rl ? escHtml(rl.textContent.replace(/\s+/g, ' ').replace(/\s*\u00b7?\s*Board (?:pick|bet).*$/, '')) : 'Race ' + escHtml(race)}</div>`
       + (el.querySelector('.dc-type') ? el.querySelector('.dc-type').outerHTML : '')
       + `<div class="hhf-links"><a href="#" class="race-jump" data-goto-pick="${escAttr(race)}">\u25c2 Decision</a> <a href="#" class="race-jump" data-goto-card="${escAttr(race)}">Full field \u25b8</a></div>`;
     try { const rsC = (window.__ccRaceSummaries || []).find(r => String(r.race).trim() === race); const selC = rsC ? finalSelection(rsC) : null; if (rsC) body += factsDecisionHTML(rsC, selC) + raceChanceChartHTML(rsC, selC); if (selC && (selC.ppRaces || []).length) body += compareTableHTML(rsC, selC); } catch(e){}
@@ -9648,6 +9649,7 @@ function betKindFor(rs){
   try {
     const pl = racePlan(rs); if (pl && pl.win && pl.v){ const t = pl.v.tier; return {kind: t === 'STRONG' ? 'Definitive' : t === 'SOLID' ? 'Solid pick' : 'Conditional', horse: pl.v.h}; }
     const xb = extraBets(rs); if (xb.length) return {kind: xb[0].type === 'ALLOWANCE' ? 'Allowance pick' : xb[0].type === 'FIGURE' ? 'Figure leader' : xb[0].type === 'BOTH' ? 'Both engines' : xb[0].type === 'CLEAR' ? 'Clear leader' : xb[0].type === 'SHORT' ? 'Short field' : 'Value', horse: xb[0].h};
+    const al = altPlay(rs); if (al) return {kind: al.fav ? 'Upset' : 'Clean horse', horse: al.h};
   } catch(e){}
   return null;
 }
@@ -10243,7 +10245,7 @@ function selectionSummaryHTML(rs){
   const others = (prL.top3 || []).filter(h => h !== sel);
   const ifLose = others.length ? `<div class="ss-l"><b>If #${escHtml(sel.post || '?')} loses:</b> in races like this the winner has been one of the other contenders (${others.map(h => '#' + (h.post || '?')).join(', ')}) ${share}.</div>` : '';
   const rest = Math.max(0, Math.round(100 * (1 - (ch.get(sel) || 0) - threats.reduce((a, h) => a + (ch.get(h) || 0), 0))));
-  const isBet = (pl && pl.win) || xb.length;
+  const isBet = (pl && pl.win) || xb.length; const __al = isBet ? null : altPlay(rs); if (__al) how = String(how).replace(' (no win bet)', '');
   const best = [...ch.entries()].sort((a, b) => b[1] - a[1])[0];
   const selDq = doubtfulFigureHorse(rs, sel);
   const bestDq = best ? doubtfulFigureHorse(rs, best[0]) : null;
@@ -10253,12 +10255,12 @@ function selectionSummaryHTML(rs){
   const selCh = ch.has(sel) ? 'chance ' + pct(sel) + '%' : 'chance not rated (not in the ranked field)';
   const alsoBets = xb.filter(x => x.h !== sel);
   const alsoHTML = alsoBets.length ? `<div class="ss-l"><b>Also a bet:</b> ${alsoBets.map(x => '#' + escHtml(x.h.post || '?') + ' ' + escHtml(x.h.horse) + ' (' + xbLow(x) + ', ' + (ch.has(x.h) ? pct(x.h) + '%' : 'not rated') + ')').join(' \u00b7 ')}</div>` : '';
-  return `<div class="selsum"><div class="ss-h">${isBet ? 'BET SELECTION' : 'TOP PICK (no bet)'}: #${escHtml(sel.post || '?')} ${escHtml(sel.horse)} (${escHtml(sel.mlOddsStr || '')}) \u2014 ${selCh}</div>` + alsoHTML + (selDq ? `<div class="ss-l ss-warn">\u26a0 Doubtful: strong figures but ${escHtml(selDq.join(', '))} \u2014 horses like this have won far less than their figures suggest; read the chance as much lower.</div>` : '') + bestNote
+  return `<div class="selsum"><div class="ss-h">${isBet ? 'BET SELECTION' : __al ? 'TOP PICK (passed; the bet is #' + escHtml(__al.h.post || '?') + ' ' + escHtml(__al.h.horse) + ')' : 'TOP PICK (no bet)'}: #${escHtml(sel.post || '?')} ${escHtml(sel.horse)} (${escHtml(sel.mlOddsStr || '')}) \u2014 ${selCh}</div>` + alsoHTML + (selDq ? `<div class="ss-l ss-warn">\u26a0 Doubtful: strong figures but ${escHtml(selDq.join(', '))} \u2014 horses like this have won far less than their figures suggest; read the chance as much lower.</div>` : '') + bestNote
     + `<div class="ss-l"><b>Why:</b> ${escHtml(how)}.</div>`
     + `<div class="ss-l"><b>Rank score:</b> ${rsLine ? escHtml(rsLine) + ' (lower is better; figures + Prime Power + morning line + adjustments)' : 'not ranked (too little form to score)'} \u00b7 <b>Case:</b> CS ${v.cs} (${v.tally > 0 ? '+' : ''}${v.tally}: ${(fa.F || []).length} for, ${(fa.A || []).length} against)</div>`
     + shapeLine
     + (winnerOnly() ? rsLeaderNote(rs) : '')
-    + (() => { const v = raceVeto(rs); return v ? '<div class="ss-l"><b>No win bet:</b> ' + escHtml(v) + '.</div>' : ''; })()
+    + (() => { const v = raceVeto(rs); return v ? '<div class="ss-l"><b>' + (__al ? 'Why #' + escHtml(sel.post || '?') + ' is not the bet' : 'No win bet') + ':</b> ' + escHtml(v) + '.</div>' : ''; })()
     + (() => { const sl = secondLook(rs); return sl && sl.list.length ? '<div class="ss-l"><b>Second look:</b> a low-confidence race. After the pick, the next four by chance: ' + escHtml(secondLookText(sl)) + '.</div>' : ''; })()
     + `<div class="ss-l"><b>Threats:</b><ul class="ss-t">${thr}</ul>All other runners together: ${rest}%.</div>`
     + longShotWatchHTML(rs)
@@ -10344,13 +10346,13 @@ function finalSelection(rs){
 }
 function verdictBanner0(rs){
   const pl = racePlan(rs);
-  if (!pl.play) return `<div class="vd ${extraBets(rs).length ? 'vd-play' : 'vd-pass'}"><div class="vd-tier">${extraBets(rs).length ? 'PLAY \u2014 WIN BET (see below)' : 'SKIP \u2014 NO BET'}</div><div class="vd-why">${escHtml(extraBets(rs).length ? 'Hard to call for a top pick (' + String(pl.why || '').replace(/^UNREADABLE \u2014 /, '').replace(/\. Races like this.*$/, '') + '). The bet below stands on its own tested rule, which has still paid in races like this.' : pl.why)}</div>${(pl.top || finalSelection(rs)) ? (() => { const T = finalSelection(rs) || pl.top; return forAgainstHTML(rs, T); })() : ''}</div>`;
+  if (!pl.play) return `<div class="vd ${extraBets(rs).length ? 'vd-play' : 'vd-pass'}"><div class="vd-tier">${extraBets(rs).length ? 'PLAY \u2014 WIN BET (see below)' : (altPlay(rs) ? 'PLAY \u2014 WIN BET (see Decisions)' : 'SKIP \u2014 NO BET')}</div><div class="vd-why">${escHtml(extraBets(rs).length ? 'Hard to call for a top pick (' + String(pl.why || '').replace(/^UNREADABLE \u2014 /, '').replace(/\. Races like this.*$/, '') + '). The bet below stands on its own tested rule, which has still paid in races like this.' : pl.why)}</div>${(pl.top || finalSelection(rs)) ? (() => { const T = finalSelection(rs) || pl.top; return forAgainstHTML(rs, T); })() : ''}</div>`;
   if (pl.winOnly) return `<div class="vd vd-play"><div class="vd-tier">PLAY \u2014 WIN BET ONLY</div><div class="vd-why">${escHtml(pl.why)}</div>`
     + `<div class="vd-win"><b>${escHtml(pl.win.label)}</b> \u00b7 ${escHtml(pl.win.text)} \u00b7 ${horseLabel(pl.v.h)}${rscsChip(rs, pl.v.h)}</div>`
     + rivalsNote(rs, pl.v.h) + forAgainstHTML(rs, pl.v.h) + `</div>`;
   const t = planTickets(pl);
   const topShown = pl.win ? pl.key : (finalSelection(rs) || pl.key);
-  return `<div class="vd vd-play"><div class="vd-tier">${pl.win ? 'PLAY \u2014 WIN BET' : (extraBets(rs).length ? 'WIN BET BELOW' : 'NO WIN BET \u2014 contenders only')}${pl.wide ? ' \u00b7 WIDE FIELD' : ''}</div>`
+  return `<div class="vd vd-play"><div class="vd-tier">${pl.win ? 'PLAY \u2014 WIN BET' : (extraBets(rs).length ? 'WIN BET BELOW' : (altPlay(rs) ? 'WIN BET: ' + altPlay(rs).kind + ' #' + escHtml(altPlay(rs).h.post || '?') : 'NO WIN BET \u2014 contenders only'))}${pl.wide ? ' \u00b7 WIDE FIELD' : ''}</div>`
     + rivalsNote(rs, topShown)
     + (pl.win ? `<div class="vd-win"><b>${escHtml(pl.win.label)}</b> \u00b7 ${escHtml(pl.win.text)}${pl.v.h !== pl.key ? ` <span class="vd-diff">\u2014 win bet is ${horseLabel(pl.v.h)}${rscsChip(rs, pl.v.h)}; the top pick ${horseLabel(pl.key)} is next best</span>` : ''}</div>` + forAgainstHTML(rs, pl.v.h) : `<div class="vd-why">${extraBets(rs).length ? 'No tier bet in this race; the ' + (extraBets(rs).some(b => b.type === 'FIGURE') ? 'figure-leader' : extraBets(rs).some(b => b.type === 'BOTH') ? 'both-engine' : extraBets(rs).some(b => b.type === 'ALLOWANCE') ? 'allowance-pick' : 'value-dropper') + ' win bet is shown below.' : 'No win bet in this race.'}</div>` + forAgainstHTML(rs, finalSelection(rs) || pl.key))
     + `</div>`;
@@ -10376,7 +10378,7 @@ function buildVerdictBoard(raceSummaries){
       + ''   /* v3.82: head-to-head only in Race Facts */
       + `</div>`;
   };
-  const line0 = line; const lineP = r => line0(r).replace('<span class="vb-tier">', (() => { const pr = racePriority(r.rs); const bet = (r.pl && r.pl.win) || extraBets(r.rs).length; return bet ? `<span class="prio-chip prio-bet">BET</span><span class="vb-tier">` : `<span class="prio-chip prio-${pr.level.toLowerCase()}">${pr.level}</span><span class="vb-tier">`; })()).replace(/<\/div>$/, (() => { const L = extraBets(r.rs); return L.map(x => `<span class="vb-ticket xb-t">BET ${x.type === 'FIGURE' ? 'figure leader' : 'value dropper'} #${escHtml(x.h.post || '?')}</span>`).join(''); })() + (() => { const x = speedFavourite(r.rs); return x ? `<span class="vb-ticket dis-t dis-split">\u26a1 speed favourite #${escHtml(x.h.post || '?')} ranked #${x.rank}</span>` : ''; })() + (() => { const d = disagreeCategory(r.rs); return d ? `<span class="vb-ticket dis-t dis-${d.cat}">\u2696 ${escHtml(d.cat === 'two' ? 'two-horse race' : d.cat === 'wide' ? 'wide open' : d.cat === 'split' ? 'small field, split' : 'split')}</span>` : ''; })() + (() => { const t = winTier(r.rs); return t ? `<span class="vb-ticket tier-t tier-${t.t}">${extraBets(r.rs).some(x => x.h === t.h) ? (extraBets(r.rs).find(x => x.h === t.h).type === 'FIGURE' ? 'Figure leader' : 'Value dropper') + ' \u00b7 #' + escHtml(t.h.post || '?') + ' \u00b7 won ' + (extraBets(r.rs).find(x => x.h === t.h).type === 'FIGURE' ? 43 : 18) + '%' : 'Tier ' + t.t + ' \u00b7 #' + escHtml(t.h.post || '?') + ' \u00b7 won ' + t.pct + '%'} \u00b7 ${extraBets(r.rs).some(x => x.h === t.h) ? 'WIN BET (' + (extraBets(r.rs).find(x => x.h === t.h).type === 'FIGURE' ? 'figure leader' : 'value dropper') + ')' : t.t <= 3 ? 'WIN BET' : t.t === 4 ? 'win bet at 2-1+' : (r.pl && r.pl.play && !r.pl.win) ? 'no win bet' : t.t === 5 ? 'no win edge' : 'PASS'}</span>` : ''; })() + (() => { const pr = racePriority(r.rs); if (pr.level === 'FOCUS') return ''; const c = challengers(r.rs); return c.length ? `<span class="vb-ticket close-w">\u2696 close call: ${c.map(x => '#' + (x.h.post || '?') + ' ' + escHtml(x.h.horse) + ' (' + escHtml(x.why[0]) + ')').join(', ')}</span>` : ''; })() + (() => { const dw = debutWatch(r.rs); return dw.length ? `<span class="vb-ticket debut-w">\u26a0 debut runner to watch: ${dw.map(h => '#' + (h.post || '?') + ' ' + escHtml(h.horse) + ' (' + escHtml(h.mlOddsStr || '') + ')').join(', ')}</span>` : ''; })() + (() => { const f = paceFlag(r.rs); return f ? `<span class="vb-ticket pace-${f.kind}">\u26a1 ${escHtml(f.kind === 'contested' ? 'contested pace possible: ' + f.speed.map(h => '#' + (h.post || '?')).join(', ') + (f.stalk.length ? ' \u00b7 sitting behind: ' + f.stalk.map(h => '#' + (h.post || '?')).join(', ') : '') : 'lone speed: #' + (f.speed[0].post || '?') + ' ' + f.speed[0].horse)}</span>` : ''; })() + '</div>');
+  const line0 = line; const lineP = r => line0(r).replace('<span class="vb-tier">', (() => { const pr = racePriority(r.rs); const bet = (r.pl && r.pl.win) || extraBets(r.rs).length || altPlay(r.rs); return bet ? `<span class="prio-chip prio-bet">BET</span><span class="vb-tier">` : `<span class="prio-chip prio-${pr.level.toLowerCase()}">${pr.level}</span><span class="vb-tier">`; })()).replace(/<\/div>$/, (() => { const L = extraBets(r.rs); return L.map(x => `<span class="vb-ticket xb-t">BET ${x.type === 'FIGURE' ? 'figure leader' : 'value dropper'} #${escHtml(x.h.post || '?')}</span>`).join(''); })() + (() => { const x = speedFavourite(r.rs); return x ? `<span class="vb-ticket dis-t dis-split">\u26a1 speed favourite #${escHtml(x.h.post || '?')} ranked #${x.rank}</span>` : ''; })() + (() => { const d = disagreeCategory(r.rs); return d ? `<span class="vb-ticket dis-t dis-${d.cat}">\u2696 ${escHtml(d.cat === 'two' ? 'two-horse race' : d.cat === 'wide' ? 'wide open' : d.cat === 'split' ? 'small field, split' : 'split')}</span>` : ''; })() + (() => { const t = winTier(r.rs); return t ? `<span class="vb-ticket tier-t tier-${t.t}">${extraBets(r.rs).some(x => x.h === t.h) ? (extraBets(r.rs).find(x => x.h === t.h).type === 'FIGURE' ? 'Figure leader' : 'Value dropper') + ' \u00b7 #' + escHtml(t.h.post || '?') + ' \u00b7 won ' + (extraBets(r.rs).find(x => x.h === t.h).type === 'FIGURE' ? 43 : 18) + '%' : 'Tier ' + t.t + ' \u00b7 #' + escHtml(t.h.post || '?') + ' \u00b7 won ' + t.pct + '%'} \u00b7 ${extraBets(r.rs).some(x => x.h === t.h) ? 'WIN BET (' + (extraBets(r.rs).find(x => x.h === t.h).type === 'FIGURE' ? 'figure leader' : 'value dropper') + ')' : t.t <= 3 ? 'WIN BET' : t.t === 4 ? 'win bet at 2-1+' : (r.pl && r.pl.play && !r.pl.win) ? 'no win bet' : t.t === 5 ? 'no win edge' : 'PASS'}</span>` : ''; })() + (() => { const pr = racePriority(r.rs); if (pr.level === 'FOCUS') return ''; const c = challengers(r.rs); return c.length ? `<span class="vb-ticket close-w">\u2696 close call: ${c.map(x => '#' + (x.h.post || '?') + ' ' + escHtml(x.h.horse) + ' (' + escHtml(x.why[0]) + ')').join(', ')}</span>` : ''; })() + (() => { const dw = debutWatch(r.rs); return dw.length ? `<span class="vb-ticket debut-w">\u26a0 debut runner to watch: ${dw.map(h => '#' + (h.post || '?') + ' ' + escHtml(h.horse) + ' (' + escHtml(h.mlOddsStr || '') + ')').join(', ')}</span>` : ''; })() + (() => { const f = paceFlag(r.rs); return f ? `<span class="vb-ticket pace-${f.kind}">\u26a1 ${escHtml(f.kind === 'contested' ? 'contested pace possible: ' + f.speed.map(h => '#' + (h.post || '?')).join(', ') + (f.stalk.length ? ' \u00b7 sitting behind: ' + f.stalk.map(h => '#' + (h.post || '?')).join(', ') : '') : 'lone speed: #' + (f.speed[0].post || '?') + ' ' + f.speed[0].horse)}</span>` : ''; })() + '</div>');
   const prs = rows.map(r => ({r, pr: racePriority(r.rs)}));
   const focus = prs.filter(x => x.pr.level === 'FOCUS'), low = prs.filter(x => x.pr.level === 'LOW');
   const focusHTML = `<div class="prio-sum"><div><b>Spend your time on:</b> ${focus.length ? focus.map(x => `<a class="race-jump" data-goto-pick="${escAttr(x.r.rs.race)}" href="#">R${escHtml(x.r.rs.race)}</a> (consider ${raceGroup(x.r.rs).rf.slice(0, raceGroup(x.r.rs).k).map(r => '#' + (r.h.post || '?')).join(', ')})`).join(' \u00b7 ') : 'no race passes 5 of the 6 checks today'}</div>`
@@ -10632,7 +10634,7 @@ function renderFactsTab0(raceSummaries){
     const dist = (live[0] || {}).raceDistYds ? fmtDistY(live[0].raceDistYds) : '';
     const st = surfaceTag(rs.horses || []);
     const tbl = raceFactsTable(rs, extra, 'ranked horses side by side').replace('<details class="rf">', '<details class="rf" open>');
-    let call = ''; try { const fs = finalSelection(rs), pl0 = racePlan(rs), xb0 = extraBets(rs); call = fs ? `Board pick #${escHtml(fs.post || '?')} ${escHtml(fs.horse)} \u00b7 ${(pl0 && pl0.win) || xb0.length ? 'bet' : 'no bet'}` : 'No pick'; } catch(e){ call = ''; }   // v4.37: the Facts tab said "Figure favourite ... no play" on races the Decision Board bets
+    let call = ''; try { const fs = finalSelection(rs), pl0 = racePlan(rs), xb0 = extraBets(rs); const al0 = altPlay(rs); call = al0 ? `Board bet #${escHtml(al0.h.post || '?')} ${escHtml(al0.h.horse)} \u00b7 ${al0.low}` : fs ? `Board pick #${escHtml(fs.post || '?')} ${escHtml(fs.horse)} \u00b7 ${(pl0 && pl0.win) || xb0.length ? 'bet' : 'no bet'}` : 'No pick'; } catch(e){ call = ''; }   // v4.37: the Facts tab said "Figure favourite ... no play" on races the Decision Board bets
     return `<div class="dc race-anchor-target" id="facts-r${escAttr(rs.race)}" style="border-left-color:var(--ink,#1b2a22)">`
       + `<div class="dc-race">RACE ${escHtml(rs.race)}${raceDateOf(rs.horses) ? ' · ' + escHtml(raceDateOf(rs.horses)) : ''}${dist ? ' · ' + escHtml(dist) : ''}${st ? ' ' + escHtml(String(st.label).toLowerCase()) : ''} · ${escHtml(call)}</div>`
       + `<div class="dc-type">${raceTypeTag(rs)}</div>`
@@ -11365,13 +11367,14 @@ function buildCardPdf(){
   const title = [cardTrack(), cardDateLong()].filter(Boolean).join(' - ');
   text('Overlay Board ' + (document.querySelector('.ver') ? document.querySelector('.ver').textContent : ''), 9, 'F1'); text('Race card' + (title ? ' - ' + title : ''), 17, 'F2'); text('Generated ' + new Date().toLocaleString() + '. Decisions as shown on the board; every runner listed under each race.', 8, 'F1'); gap(4); rule();
   rsAll.forEach(rs => {
-    const race = String(rs.race).trim(); const card = document.getElementById('pick-r' + race); const q = s => { const e = card && card.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
+    const race = String(rs.race).trim(); const card = document.getElementById('pick-r' + race); const q = s => { const e = card && [...card.querySelectorAll(s)].find(x => !x.closest('.cln')); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
     const live = (rs.horses || []).filter(h => !isScratchedNow(rs, h)); const need = 60 + 11 * (live.length + 6); if (y - need < BOT) newPage();
     gap(4); text('RACE ' + race + '   ' + q('.hhd-sub'), 11, 'F2');
     if (card && card.classList.contains('hhd')){
+      const al = altPlay(rs); if (al) text('BET - ' + al.kind + ' TO WIN: #' + (al.h.post || '?') + ' ' + al.h.horse + '   ML ' + (al.h.mlOddsStr || ''), 13, 'F2');
       if (card.classList.contains('hhd-fts')) text('NO PICK   (first-time starter #' + q('.hhd-no').replace('#', '') + ' ' + q('.hhd-name') + ' leads the ranking, ML ' + q('.hhd-ml') + ')', 12, 'F2');
-      else text('#' + q('.hhd-no').replace('#', '') + ' ' + q('.hhd-name') + '   ML ' + q('.hhd-ml') + '   chance ' + q('.hhd-share b'), 13, 'F2');
-      text(q('.hhd-lab'), 8.5, 'F1');
+      else text('#' + q('.hhd-no').replace('#', '') + ' ' + q('.hhd-name') + '   ML ' + q('.hhd-ml') + (() => { const f = finalSelection(rs), c = f ? shownChances(rs).get(f) : null; return c ? '   chance ' + Math.round(100 * c) + '%' : ''; })() + (al ? '' : raceHasWinBet(rs) ? '   BET TO WIN' : '   PASS'), al ? 10.5 : 13, 'F2');
+      text(q('.hhd-lab').replace(/\u00b7/g, '-'), 8.5, 'F1');
       try { const rp = reviewedPick(rs); if (rp && rp.from && !/BET SELECTION/.test(q('.hhd-lab'))){ const cm = shownChances(rs); const pc = h => Math.round(100 * (cm.get(h) || 0)); text('Close call: the pick moved from #' + (rp.from.post || '?') + ' ' + rp.from.horse + ' (' + pc(rp.from) + '%) to #' + (rp.h.post || '?') + ' ' + rp.h.horse + ' (' + pc(rp.h) + '%), which ' + rp.why + '.', 9, 'F1'); } } catch(e){}
       try {
         const sg = reviewSignals(rs);
@@ -11492,7 +11495,7 @@ function stored(name, fn, copy, guarded){
   }
 }
 </script>
-  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">Overlay Board v5.42 · released 25 December 2026 · build 2026-12-25-e</div>
+  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">Overlay Board v5.43 · released 25 December 2026 · build 2026-12-25-f</div>
 <div id="errBar" class="no-print">
   <div id="errBarMsg"></div>
   <div class="eb-actions">
