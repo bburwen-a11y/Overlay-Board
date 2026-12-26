@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Overlay Board v5.41 — Race Card Reader</title>
+<title>Overlay Board v5.42 — Race Card Reader</title>
 <!-- crossorigin lets the browser hand us the REAL message if this script
      throws. Without it every failure inside it arrives as a bare
      "Script error." with no file or line, which is what the red bar was
@@ -1313,6 +1313,9 @@
 .fdec{margin:10px 0;padding:10px 12px;border-radius:8px;font-size:16px;line-height:1.4}.fdec-b{background:#dcefe2;color:#1d5a35}.fdec-p{background:#f6e3df;color:#9a2f22}
 .pp-ag{margin:6px 0 10px;padding:8px 12px;border-left:4px solid #9a2f22;background:#f8ecea;font-size:14px;line-height:1.45;color:#5a1f1f}.pp-ag ul{margin:3px 0 0;padding-left:18px}.pp-ag-n{margin-top:5px}.pp-ag0{border-color:#1d5a35;background:#eef7f0;color:#1d5a35}
 .pp-table tr.pp-fade td{background:#f6dcd6}.pp-fd{color:#9a2f22;font-weight:700;white-space:nowrap}
+.ob-busy{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(241,233,214,.94)}.ob-busy[hidden]{display:none}
+.ob-busy-b{text-align:center;background:#fffef9;border:2px solid #1d3a2c;border-radius:14px;padding:26px 30px;max-width:82vw;box-shadow:0 8px 30px rgba(0,0,0,.18)}.ob-busy-t{font-size:24px;font-weight:800;color:#1d3a2c;margin-top:14px}.ob-busy-s{font-size:17px;color:#4a4636;margin-top:6px;line-height:1.4}
+.ob-spin{width:46px;height:46px;margin:0 auto;border:5px solid #d9cfae;border-top-color:#1d5a35;border-radius:50%;animation:obspin 1s linear infinite;will-change:transform}@keyframes obspin{to{transform:rotate(360deg)}}
 .cln{border:2px solid #1d5a35;background:#eef7f0;border-radius:10px;padding:9px 12px;margin:8px 0 12px}.cln-l{font-family:var(--mono);font-size:13px;font-weight:800;color:#1d5a35;letter-spacing:.04em}.cln-w{font-size:15px;line-height:1.4;margin:3px 0}
 .rv-d{padding:9px 12px;border-top:2px solid #1b3a2b;font-size:15px;line-height:1.4;background:#fff3cf}
 .rv-tag{font-size:11px;font-weight:800;background:#1b3a2b;color:#fff;border-radius:4px;padding:1px 6px}
@@ -1429,9 +1432,10 @@ details.hhf>summary::-webkit-details-marker{display:none}details.hhf>summary::be
 .cp-grid>*,.cp-box,.cp,.pp-table-wrap{min-width:0;max-width:100%;box-sizing:border-box}
 </style></head>
 <body>
+<div id="obBusy" class="ob-busy no-print" role="status" aria-live="polite" hidden><div class="ob-busy-b"><div class="ob-spin"></div><div class="ob-busy-t">Please wait</div><div class="ob-busy-s" id="obBusyStep">Building the card</div></div></div>
 <div class="wrap">
   <header>
-    <p class="eyebrow">Handicapping utility · <span class="ver">v5.41</span> · released 25 December 2026</p>
+    <p class="eyebrow">Handicapping utility · <span class="ver">v5.42</span> · released 25 December 2026</p>
     <h1><span class="flap">O</span><span class="flap">v</span><span class="flap">e</span><span class="flap">r</span><span class="flap">l</span><span class="flap">a</span><span class="flap">y</span> <span class="flap">B</span><span class="flap">o</span><span class="flap">a</span><span class="flap">r</span><span class="flap">d</span></h1>
     <p class="tagline">Upload a Brisnet data file (.DRF, .csv or .zip). Overlay Board lays out the whole card: past performances, scratches, money moves, and where the board likes a horse.</p>
   </header>
@@ -2600,7 +2604,8 @@ document.getElementById('drfInput').addEventListener('change', e => {
   const statusEl = document.getElementById('drfStatus');
   statusEl.textContent = 'Reading file…';
   statusEl.className = 'status';
-  readCardFile(file).then(res => {
+  busyShow('Reading the file');
+  busyAfterPaint(() => readCardFile(file).then(res => {
     lastDrfText = res.text; try { window.__lastFeedText = null; } catch(e){}
     const unzipped = res.from ? ` (unzipped ${res.from})` : '';
     let extracted;
@@ -2695,7 +2700,7 @@ document.getElementById('drfInput').addEventListener('change', e => {
     statusEl.textContent = 'Could not read the file: ' + (err && err.message ? err.message : err)
       + '. If it is a zip your browser will not open, extract the .DRF or .CSV first and choose that.';
     statusEl.className = 'status err';
-  });
+  }).then(() => { if (!__busyPending) busyHide(); }));
 });
 
 /* ---------------- EQUIBASE CHANGES & SCRATCHES FEED ---------------- */
@@ -3196,7 +3201,18 @@ function reScoreForScratches(){
 
 let __whatIfOn = false;
 const __whatIf = new Map();   // race -> {out: Set of posts left out, res}
-document.getElementById('computeBtn').addEventListener('click', window.__buildCard = () => {
+// v5.42 (Robert, 25 Dec: "put in a please wait or processing? The screen delays"): the message is painted first, the work starts after it, and it stays up
+// until AI(2) has run and the card has been redrawn. window.__syncBuild is for test runs with no screen.
+let __busyPending = false, __busyTimer = null;
+function busyShow(step){ const b = document.getElementById('obBusy'); if (!b || window.__syncBuild) return; const t = document.getElementById('obBusyStep'); if (t) t.textContent = step; b.hidden = false; clearTimeout(__busyTimer); __busyTimer = setTimeout(busyHide, 180000); }
+function busyHide(){ __busyPending = false; clearTimeout(__busyTimer); const b = document.getElementById('obBusy'); if (b && !window.__syncBuild) b.hidden = true; }
+function busyAfterPaint(fn){ let done = false; const go = () => { if (!done){ done = true; setTimeout(fn, 30); } }; requestAnimationFrame(() => requestAnimationFrame(go)); setTimeout(go, 400); }
+function busyBuild(){
+  if (window.__syncBuild) return window.__buildCard(); if (__busyPending) return; __busyPending = true; busyShow('Building the card');
+  busyAfterPaint(() => { window.__peerWait = false; try { window.__buildCard(); } catch(err){ busyHide(); console.error(err); try { __obReport('building the card', err); } catch(e){} return; } if (!window.__peerWait) busyHide(); });
+}
+document.getElementById('computeBtn').addEventListener('click', () => busyBuild());
+window.__buildCard = (() => {
   if (!__whatIfOn) __whatIf.clear();
   reScoreForScratches();
   const races = {};
@@ -3494,7 +3510,8 @@ document.getElementById('computeBtn').addEventListener('click', window.__buildCa
   // v2.76: open on the Decision board after every build.
   try { showTab('picks'); } catch(e){}
   // v2.78: run the current AI(2) / AI(3) on the same file, then fill the folds.
-  window.__peer = null; setTimeout(() => { runPeers(); }, 60);
+  window.__peer = null; window.__peerWait = true; if (!window.__syncBuild) busyShow('Checking with AI(2)');
+  setTimeout(() => { Promise.resolve().then(() => runPeers()).catch(e => console.error(e)).then(() => { if (!window.__syncBuild) requestAnimationFrame(() => setTimeout(busyHide, 0)); }); }, 60);
   // v2.63: say plainly, on every tab, that this card has no morning lines.
   if (window.__obFiguresOnly){
     const note = '<div class="fig-only-note"><b>FIGURES ONLY \u2014 no morning lines in this file yet.</b> Races are ranked on figures and Prime Power. No figure favourites, favourites or plays until the file carries morning lines; download it again closer to race day.</div>';
@@ -6062,9 +6079,9 @@ async function runPeers(){
   }
   window.__peer = out;
   } finally {}
-  (window.__ccRaceSummaries || []).forEach(rs => {
+  withStore(() => (window.__ccRaceSummaries || []).forEach(rs => {
     document.querySelectorAll('.cc-block[data-race="' + String(rs.race).trim() + '"]').forEach(el => { el.outerHTML = crossCheckBlockHTML(rs); });
-  });
+  }));
   // v3.30: the verdicts depend on AI(2)'s model pick - redraw them now it is in.
   try { if (window.__ccRaceSummaries) renderPicks(window.__ccRaceSummaries); } catch(e){}
   try { if (window.__ccRaceSummaries && typeof renderFactsTab === 'function') renderFactsTab(window.__ccRaceSummaries); } catch(e){}   // v4.48: Race facts carry the AI(2) signal tag, so redraw them too
@@ -11441,8 +11458,41 @@ function renderPrintView(){
 renderRows();
 
 ;window.__obMainLoaded=true;
+
+// v5.42: SPEED. While a tab is being drawn nothing in the races changes, so each of these answers is worked out once per redraw and reused. The store exists only
+// inside withStore() and is thrown away after it. The recursion guards are part of the key, because an answer given inside a guard can differ.
+let __store = null;
+function withStore(fn){ if (__store) return fn(); __store = new Map(); try { return fn(); } finally { __store = null; } }
+function guardKey(){ return (__xbGuard ? 1 : 0) | (__chkGuard ? 2 : 0) | (__solidGuard ? 4 : 0) | (__downGuard ? 8 : 0) | (__chGuard ? 16 : 0) | (__fsGuard ? 32 : 0); }
+function stored(name, fn, copy, guarded){
+  return function(a, b){
+    if (!__store || a == null || typeof a !== 'object') return fn.apply(this, arguments);
+    const id = guarded === false ? name : name + guardKey(); let m = __store.get(id); if (!m) __store.set(id, m = new Map());
+    let c = m.get(a); if (!c) m.set(a, c = new Map());
+    if (c.has(b)) return copy ? copy(c.get(b)) : c.get(b);
+    const v = fn.apply(this, arguments); c.set(b, v); return copy ? copy(v) : v;
+  };
+}
+{
+  const arr = v => Array.isArray(v) ? v.slice() : v, map = v => v instanceof Map ? new Map(v) : v;
+  avg3Of = stored('avg3Of', avg3Of, null, false);
+  const rf0 = rankedField, rf1 = stored('rankedField', rs => rf0(rs, []), v => Array.isArray(v) ? v.map(x => Object.assign({}, x)) : v);
+  rankedField = function(rs, extra){ return __store && !(extra && extra.length) ? rf1(rs) : rf0(rs, extra); };
+  forAgainst = stored('forAgainst', forAgainst, v => v && v.F ? Object.assign({}, v, {F: arr(v.F), A: arr(v.A)}) : v);
+  rscsChances = stored('rscsChances', rscsChances, map);
+  contenderSplit = stored('contenderSplit', contenderSplit);
+  fairOddsTable = stored('fairOddsTable', fairOddsTable, arr);
+  doubtfulFigureHorse = stored('doubtfulFigureHorse', doubtfulFigureHorse);
+  buildPick = stored('buildPick', buildPick);
+  extraBets = stored('extraBets', extraBets, arr);
+  racePlan = stored('racePlan', racePlan);
+  finalSelection = stored('finalSelection', finalSelection);
+  for (const [n, get, set] of [['renderPicks', () => renderPicks, f => { renderPicks = f; }], ['renderFactsTab', () => renderFactsTab, f => { renderFactsTab = f; }], ['renderContenders', () => renderContenders, f => { renderContenders = f; }], ['renderRaceCard', () => renderRaceCard, f => { renderRaceCard = f; }], ['renderFullField', () => renderFullField, f => { renderFullField = f; }]]){
+    const f0 = get(); set(function(){ const a = arguments, t = this; return withStore(() => f0.apply(t, a)); });
+  }
+}
 </script>
-  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">Overlay Board v5.41 · released 25 December 2026 · build 2026-12-25-d</div>
+  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">Overlay Board v5.42 · released 25 December 2026 · build 2026-12-25-e</div>
 <div id="errBar" class="no-print">
   <div id="errBarMsg"></div>
   <div class="eb-actions">
