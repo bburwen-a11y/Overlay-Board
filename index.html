@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Overlay Board v5.43 — Race Card Reader</title>
+<title>Overlay Board v5.44 — Race Card Reader</title>
 <!-- crossorigin lets the browser hand us the REAL message if this script
      throws. Without it every failure inside it arrives as a bare
      "Script error." with no file or line, which is what the red bar was
@@ -1193,6 +1193,7 @@
     font-weight:800; letter-spacing:.06em; font-size:9.5px; text-transform:uppercase;
     background:#C08A1E; color:#fff; border-radius:8px; padding:1px 6px; margin-right:5px;
   }
+  .jky-last{opacity:.8; font-size:.92em;}
   .jky-was{opacity:.7; margin-left:5px; text-decoration:line-through;}
   .rider-block{
     border:1px solid #D8B24C; background:#FFFBEF; border-radius:3px;
@@ -1340,7 +1341,10 @@
 .cmp-t{border-collapse:collapse;font-size:12.5px;min-width:100%}
 .cmp-t th{background:#173a2a;color:#f2ead6;font-family:var(--mono);font-size:11px;text-align:left;padding:6px 8px;vertical-align:bottom;white-space:nowrap}
 .cmp-t td{padding:6px 8px;border-bottom:1px solid #ddd6c4;white-space:nowrap}
-.cmp-t td:first-child{white-space:normal;color:#4a473e;min-width:96px}
+.cmp-t td:first-child,.cmp-t th:first-child{position:sticky;left:0;z-index:1}
+.cmp-t td:first-child{white-space:normal;color:#4a473e;min-width:84px;max-width:96px;background:#fff}
+.cmp-t th{white-space:normal;min-width:112px}.cmp-t th:first-child{min-width:84px}
+.cmp-t td.cmp-wr{white-space:normal;min-width:112px;font-size:11.5px;line-height:1.4;vertical-align:top}
 .cmp-t td.cmp-best{font-weight:800;color:#1d5a35}
 .cmp-n{font-size:12px;margin-top:6px;color:#4a473e}
 .hhd-reason{font-size:14px;margin:6px 0 2px;line-height:1.45}
@@ -1435,7 +1439,7 @@ details.hhf>summary::-webkit-details-marker{display:none}details.hhf>summary::be
 <div id="obBusy" class="ob-busy no-print" role="status" aria-live="polite" hidden><div class="ob-busy-b"><div class="ob-spin"></div><div class="ob-busy-t">Please wait</div><div class="ob-busy-s" id="obBusyStep">Building the card</div></div></div>
 <div class="wrap">
   <header>
-    <p class="eyebrow">Handicapping utility · <span class="ver">v5.43</span> · released 25 December 2026</p>
+    <p class="eyebrow">Handicapping utility · <span class="ver">v5.44</span> · released 26 December 2026</p>
     <h1><span class="flap">O</span><span class="flap">v</span><span class="flap">e</span><span class="flap">r</span><span class="flap">l</span><span class="flap">a</span><span class="flap">y</span> <span class="flap">B</span><span class="flap">o</span><span class="flap">a</span><span class="flap">r</span><span class="flap">d</span></h1>
     <p class="tagline">Upload a Brisnet data file (.DRF, .csv or .zip). Overlay Board lays out the whole card: past performances, scratches, money moves, and where the board likes a horse.</p>
   </header>
@@ -4150,11 +4154,11 @@ function jockeyLine(h, opts){
     return `<span class="jky-change" title="Rider change from the Equibase feed. Stats shown are the new rider's current-meet record, found elsewhere on today's card.">
       <span class="badge badge-blue">Rider change</span>
       <b>${escHtml(rc.to)}</b> ${stat}
-      <span class="jky-was">was ${escHtml(rc.from)}</span></span>`;
+      <span class="jky-was">was ${escHtml(rc.from)}</span>${riderWinText(rc.from, null) ? ` <span class="jky-last">${escHtml(riderWinText(rc.from, null))}</span>` : ''}</span>`;
   }
   if (!h.jockey) return '';
   const rec = jockeyMeet(h);
-  return `<span class="jky"${opts.title === false ? '' : ' title="Jockey, with wins at the current meet as the data file supplies them"'}>${escHtml(h.jockey)}${rec ? ` <span class="jky-rec">${rec.txt}</span>` : ''}</span>`;
+  return `<span class="jky"${opts.title === false ? '' : ' title="Jockey, with wins at the current meet as the data file supplies them"'}>${escHtml(h.jockey)}${rec ? ` <span class="jky-rec">${rec.txt}</span>` : ''}${riderWas(h) ? ` <span class="jky-last">\u00b7 ${escHtml(riderWasText(h))}</span>` : ''}</span>`;
 }
 
 function riderChangeNote(h){
@@ -6918,9 +6922,11 @@ function nextRankedBlock(rs){
 
 function pickSeparation(rs, P){
   if (!P) return null;
-  const h2h = h2hThreat(rs, P);
-  const ranked = rankedField(rs, [P]);
-  const T = h2h ? h2h.h : ((ranked.find(r => r.h !== P) || {}).h || null);
+  // v5.44 (Robert, GP 12/26 R4: "main threat states Pitkin but challenger names Tenacious?"): one rule for both. The main threat is the first challenger in the full
+  // comparison. Where the two rules disagreed, that horse won 30 of 179 races and the old main threat 23; an earlier head-to-head winner won 1 of 41.
+  const h2h = null;
+  let al = null; try { al = altPlay(rs); } catch(e){}
+  const cl = challengersOf(rs, P); const T = cl.find(x => !al || x !== al.h) || cl[0] || null;
   if (!T) return null;
   const aP = avg3Of(P), aT = avg3Of(T);
   const figGap = (aP != null && aT != null) ? aP - aT : null;
@@ -7119,8 +7125,7 @@ function factsNotes(h, today){
   if (h.claimedLastRace) n.push('first start off a claim');
   if (String(h.medCode || '').trim() === '4') n.push('first-time Lasix');
   if ((h.recentWorks || []).some(w => w.isBullet)) n.push('bullet work');
-  const lj = String(h.lastJockey || '').trim().toUpperCase(), tj = String(h.jockey || '').trim().toUpperCase();
-  if (lj && tj && lj !== tj) n.push(`rider change (was ${String(h.lastJockey).trim()})`);
+  { const w = riderWasText(h), r = riderToday(h), p = r ? riderWinText(r, h) : ''; if (w) n.push(`rider change: now ${riderName(r)}${p ? ' ' + p : ''}, ${w}`); }
   if (today === 'T' && h.pedTurf && String(h.pedTurf).trim()) n.push(`turf pedigree ${String(h.pedTurf).trim()}`);
   return n;
 }
@@ -7413,7 +7418,6 @@ function buildPick0(rs){
       + keyLine(selH || h)
       + `<div class="dc-type">${raceTypeTag(rs)}</div>`
       + `<div class="dc-box b-flag"><b>Not named:</b> ${escHtml(pickPassReasons(h).join(', and '))}.</div>`
-      + (h2hThreat(rs, h) ? `<div class="dc-box b-flag">${h2hThreatLine(rs, h)}</div>` : '')
       + fold(`All ranked horses, in rank-score order (${rankedField(rs, [h]).length})`, noPickContenders(rs, h))
       + fold('Concurrence \u2014 AI(1) / AI(2)', crossCheckBlockHTML(rs))   // v2.70: moved here from the race card
       + raceFactsTable(rs, [h])
@@ -7446,7 +7450,7 @@ function buildPick0(rs){
     + `<div class="dc-type">${raceTypeTag(rs)}</div>`
     + decision
     + (p.line === 'primary' ? pickWarningsLine(rs, h) : '')
-    + (p.line === 'primary' ? pickSeparationBlock(rs, h) : (h2hThreat(rs, h) ? `<div class="dc-box b-flag">${h2hThreatLine(rs, h)}</div>` : ''))
+    + (p.line === 'primary' ? pickSeparationBlock(rs, h) : '')
     + fold(`All ranked horses, in rank-score order (${rankedField(rs, [h]).length})`, pickContenders(rs, h))
     + fold('Concurrence \u2014 AI(1) / AI(2)', crossCheckBlockHTML(rs))   // v2.70: moved here from the race card
     + raceFactsTable(rs, [h])
@@ -7478,7 +7482,7 @@ function buildPickLegacy(rs){
     const f = p.h;
     return `<div class="pick-none race-anchor-target" id="pick-r${escAttr(rs.race)}"><b>Race ${escHtml(rs.race)} — no figure favourite.</b> `
       + `The favourite ${horseLabel(f)} tops the figures but is flagged: ${escHtml(pickPassReasons(f).join(', and '))}.`
-      + `${h2hThreatLine(rs, f)}${raceTypeLine(rs)}${paceLineFor(rs, null)}${noPickContenders(rs, f)}${raceFactsTable(rs, [f])}</div>`;
+      + `${raceTypeLine(rs)}${paceLineFor(rs, null)}${noPickContenders(rs, f)}${raceFactsTable(rs, [f])}</div>`;
   }
 
   const h = p.h;
@@ -7489,7 +7493,7 @@ function buildPickLegacy(rs){
       <span class="pick-horse"><span class="pick-post">#${escHtml(h.post || '?')}</span>${escHtml(h.horse)}</span>
       ${(() => { const st = surfaceTag(rs.horses || []); return st ? `<span class="badge ${st.cls}">${st.label}</span>` : ''; })()}
       <span class="race-metric"><a class="race-jump" data-jump="${escAttr(rs.race)}" title="Tap to see every runner in this race">Race ${escHtml(rs.race)}</a>${(() => { const d = raceDateOf(rs.horses); return d ? ' · ' + escHtml(d) : ''; })()} · ${escHtml(h.oddsStr)} · ${pct(h.marketProb)} of the pool</span>
-    </div>${p.line === 'primary' ? pickPassBanner(h) : ''}${h2hThreatLine(rs, h)}${p.line === 'primary' ? suggestedPlayLine(rs, h) : ''}${p.line === 'primary' ? pickWarningsLine(rs, h) : ''}${thinDataNote(rs)}${coreConfirmLine(rs, h)}${raceTypeLine(rs)}${paceLineFor(rs, h)}${raceFactsTable(rs, [h])}`;
+    </div>${p.line === 'primary' ? pickPassBanner(h) : ''}${p.line === 'primary' ? suggestedPlayLine(rs, h) : ''}${p.line === 'primary' ? pickWarningsLine(rs, h) : ''}${thinDataNote(rs)}${coreConfirmLine(rs, h)}${raceTypeLine(rs)}${paceLineFor(rs, h)}${raceFactsTable(rs, [h])}`;
 
 
   if (p.line === 'primary'){
@@ -8211,7 +8215,25 @@ function hhRC(rc, h){
 // and the points go to its rivals by morning line, keeping the race at 100% (this scored better than the unadjusted chance in both halves). Every pick, bet and check still
 // uses the board chance itself (chanceOf / rscsChances).
 function loweredSet(rs){ const pc = chanceOf(rs); return new Set((rs.horses || []).filter(h => { try { return !isScratchedNow(rs, h) && (pc(h) || 0) >= 0.15 && (forAgainst(rs, h).A || []).length >= 4; } catch(e){ return false; } })); }
+// v5.44 (Robert, GP 12/26 R4: "RS same for challenger and main threat yet CS better for main threat but you gave Tenacious a higher %"): the chance formula takes
+// a little off for ranking 2nd or 3rd on CS, so a rival with the same RS and a better case could show a lower chance. Among the pick's rivals, the two shown
+// chances are now exchanged when one is at least as good on both and better on one, unless the difference comes from something else the formula weighs (morning-line
+// favourite, doubtful figures, four or more Against). Shown only: picks and bets use the board chance, which returned more on the pool than a formula without it.
+let __shGuard = false;
 function shownChanceOf(rs){
+  const f = shownChanceBase(rs); if (__shGuard) return f; __shGuard = true;
+  try {
+    const live = (rs.horses || []).filter(x => !isScratchedNow(rs, x)), rc = rscsMap(rs), sel = finalSelection(rs);
+    const mlo = Math.min(...live.map(x => parseOdds(x.mlOddsStr) || 999));
+    const c = live.filter(x => x !== sel && f(x) != null && rc.get(x) && rc.get(x).rs != null).map(h => ({h, r: rc.get(h).rs, t: rc.get(h).tally || 0, v: f(h), fav: parseOdds(h.mlOddsStr) === mlo, dq: !!doubtfulFigureHorse(rs, h), ag: (forAgainst(rs, h).A || []).length}));
+    let moved = false;
+    for (let k = 0, hit = true; hit && k < 60; k++){ hit = false;
+      for (const a of c) for (const b of c) if (a !== b && a.r <= b.r && a.t >= b.t && (a.r < b.r || a.t > b.t) && !b.fav && !a.dq && a.ag < 4 && a.v < b.v - 1e-9){ const v = a.v; a.v = b.v; b.v = v; hit = moved = true; } }
+    if (!moved) return f;
+    const m = new Map(c.map(x => [x.h, x.v])); return h => m.has(h) ? m.get(h) : f(h);
+  } catch(e){ return f; } finally { __shGuard = false; }
+}
+function shownChanceBase(rs){
   const pc = chanceOf(rs), low = loweredSet(rs); if (!low.size) return pc;
   const live = (rs.horses || []).filter(x => !isScratchedNow(rs, x)), mk = mlShareOf(rs); let off = 0; low.forEach(h => { off += 0.3 * pc(h); });
   const rest = live.filter(h => !low.has(h)); const tot = rest.reduce((a, h) => a + (mk(h) || 0), 0); if (!(tot > 0)) return pc;
@@ -8241,7 +8263,7 @@ function sharpestWorks(rs){
 function challengersOf(rs, sel){
   if (!sel) return [];
   const live = (rs.horses || []).filter(x => !isScratchedNow(rs, x));
-  const pc = chanceOf(rs);
+  const pc = shownChanceOf(rs);
   const others = live.filter(x => x !== sel).sort((a, b) => (pc(b) || 0) - (pc(a) || 0));
   if (!others.length) return [];
   const cs = pc(sel) || 0;
@@ -8251,6 +8273,9 @@ function challengersOf(rs, sel){
   // v5.05 (Robert, GP 11/28 R10: "shouldn't Stick Talk show up?"): the next horse on board chance is always a challenger, so the
   // comparison never skips the #2 on chance while showing horses rated below it.
   if (!out.includes(others[0])) out.unshift(others[0]);
+  // v5.44 (Robert, GP 12/26 R4: three rivals at 12-13% and only one was named): rivals within 2 points of the strongest one are named with it.
+  // On the pool the named rivals then include 37 more winners, and the added horses won slightly more often than their chance.
+  others.forEach(x => { if (!out.includes(x) && (pc(x) || 0) >= (pc(others[0]) || 0) - 0.02) out.push(x); });
   // v4.86: the third horse on board chance joins when it has a sharp recent work. Third-choice horses with one won
   // clearly more often than third-choice horses without, in both halves, and the board chance underrated them.
   const ranked = live.slice().sort((a, b) => (pc(b) || 0) - (pc(a) || 0));
@@ -8327,13 +8352,13 @@ function compareTableHTML(rs, sel){
     ['Career ITM', h => { const c = h.careerRec; return (c && c.starts) ? ((c.wins || 0) + (c.places || 0) + (c.shows || 0)) / c.starts : null; }, h => { const c = h.careerRec; if (!c || !c.starts) return 'debut'; const n = (c.wins || 0) + (c.places || 0) + (c.shows || 0); return `${Math.round(n / c.starts * 100)}% (${n} of ${c.starts})`; }],
     ['Days since last race', null, h => h.layoffDays != null ? String(h.layoffDays) : 'debut'],
     ['Sharp recent work', h => h.sharpWork ? 1 : 0, h => h.sharpWork ? `${h.sharpWork.dist} ${h.sharpWork.time} ${h.sharpWork.desc} \u00b7 ${h.sharpWork.rank} of ${h.sharpWork.of} \u00b7 ${h.sharpWork.days}d ago` : '\u2014'],
-    ['Rider', null, h => { const r = riderToday(h), m = riderMove(rs, h); return (r ? riderName(r) : '\u2014') + (m ? ' (last rider now on #' + (m.to.post || '?') + ')' : ''); }],
+    ['Rider', null, h => { const r = riderToday(h), m = riderMove(rs, h); const p = r ? riderWinText(r, h) : '', w = riderWasText(h); return (r ? riderName(r) + (p ? ' ' + p : '') : '\u2014') + (w ? ' \u00b7 ' + w : '') + (m ? ' (last rider now on #' + (m.to.post || '?') + ')' : ''); }],
     ['Loss signs', h => -signs(h).length, h => signs(h).length + ' of 5'],
   ];
   const head = `<tr><th></th>${cols.map((h, i) => `<th>${h === bh ? 'BET' : h === sel ? (bh ? 'PASSED PICK' : 'PICK') : 'CHALLENGER'}<br>#${escHtml(h.post || '?')} ${escHtml(h.horse)}</th>`).join('')}</tr>`;
   const body = rows.map(([lab, val, txt]) => {
     let best = null; if (val){ const vs = cols.map(h => val(h)).filter(v => v != null && !isNaN(v)); if (vs.length > 1) best = Math.max(...vs); }
-    return `<tr><td>${escHtml(lab)}</td>${cols.map(h => { const v = val ? val(h) : null; const b = best != null && v === best && cols.filter(x => val(x) === best).length < cols.length; return `<td${b ? ' class="cmp-best"' : ''}>${escHtml(txt(h))}</td>`; }).join('')}</tr>`;
+    return `<tr><td>${escHtml(lab)}</td>${cols.map(h => { const v = val ? val(h) : null; const b = best != null && v === best && cols.filter(x => val(x) === best).length < cols.length; return `<td${b ? ' class="cmp-best"' : lab === 'Rider' ? ' class="cmp-wr"' : ''}>${escHtml(txt(h))}</td>`; }).join('')}</tr>`;
   }).join('');
   const notes = cols.map(h => { const w = signs(h); return w.length ? `#${escHtml(h.post || '?')} ${escHtml(h.horse)}: ${escHtml(w.join('; '))}` : ''; }).filter(Boolean);
   const sg = (typeof pickStrongSign === 'function') ? pickStrongSign(rs, sel) : '';
@@ -9065,9 +9090,6 @@ function verdictOf0(rs){
     const why = flags.map(f => String(f).replace(/<[^>]+>/g, '')).join('; ');
     // v3.01 BET - THREAT: a flagged figure favourite's Main Threat, if it carries
     // no flag or fade of its own.
-    const sep = pickSeparation(rs, p.h);
-    const T = sep && sep.T ? sep.T : null;
-    const tr = T ? rf.find(r => r.h === T) : null;
     // v3.60 (Robert, 11 Oct: "I'd drop them altogether"): BET - THREAT retired after
     // 0 for 4 forward. A flagged figure favourite is simply a PASS.
     return {tier: 'PASS', why: `figure favourite ${p.h.horse} is flagged (${why})`};
@@ -9371,6 +9393,20 @@ function againstListHTML(rs, h){
   return '<div class="pp-ag"><b>' + A.length + ' against:</b><ul>' + A.map(a => '<li>' + escHtml(a) + '</li>').join('') + '</ul>' + (fades ? '<div class="pp-ag-n">Shaded races below: BTN shows lengths behind at the stretch call \u2192 at the finish.</div>' : '') + '</div>';
 }
 function riderToday(h){ return (h.riderChange ? h.riderChange.to : h.jockey) || ''; }
+// v5.44 (Robert, 26 Dec: "if rider change show old rider along with new rider and win%"): the rider in the last race, when it is not today's rider. His meet record
+// is in the file only when he also rides on today's card; his record on this horse comes from its past races.
+function riderWinText(name, h){
+  const l = h && h.jockey && sameJockey(name, h.jockey) ? {starts: h.jkyStarts, wins: h.jkyWins, yr: h.jkyYr} : lookupJockey(name);
+  if (l && l.starts > 0 && l.wins != null) return Math.round(100 * l.wins / l.starts) + '% (' + l.wins + ' of ' + l.starts + ')';
+  if (l && l.yr && l.yr.starts > 0 && l.yr.wins != null) return Math.round(100 * l.yr.wins / l.yr.starts) + '% this year';
+  return '';
+}
+function riderWas(h){
+  const pr = (h && h.ppRaces) || [], was = pr.length ? pr[0].jky : '', now = h ? riderToday(h) : ''; if (!was || !now || sameJockey(was, now)) return null;
+  const on = pr.filter(p => p.jky && sameJockey(p.jky, was)), w = on.filter(p => parseInt(p.fin, 10) === 1).length;
+  return {name: riderName(was), pct: riderWinText(was, null), on: 'won ' + w + ' of ' + on.length + ' on this horse'};
+}
+function riderWasText(h){ const w = riderWas(h); return w ? 'was ' + w.name + ' ' + (w.pct || '(win % not in file)') + '; ' + w.on : ''; }
 function riderMove(rs, h){
   try {
     const pr = h.ppRaces || [], was = pr.length ? pr[0].jky : '', now = riderToday(h); if (!was || !now || sameJockey(was, now)) return null;
@@ -11466,7 +11502,7 @@ renderRows();
 // inside withStore() and is thrown away after it. The recursion guards are part of the key, because an answer given inside a guard can differ.
 let __store = null;
 function withStore(fn){ if (__store) return fn(); __store = new Map(); try { return fn(); } finally { __store = null; } }
-function guardKey(){ return (__xbGuard ? 1 : 0) | (__chkGuard ? 2 : 0) | (__solidGuard ? 4 : 0) | (__downGuard ? 8 : 0) | (__chGuard ? 16 : 0) | (__fsGuard ? 32 : 0); }
+function guardKey(){ return (__xbGuard ? 1 : 0) | (__chkGuard ? 2 : 0) | (__solidGuard ? 4 : 0) | (__downGuard ? 8 : 0) | (__chGuard ? 16 : 0) | (__fsGuard ? 32 : 0) | (__shGuard ? 64 : 0); }
 function stored(name, fn, copy, guarded){
   return function(a, b){
     if (!__store || a == null || typeof a !== 'object') return fn.apply(this, arguments);
@@ -11490,12 +11526,13 @@ function stored(name, fn, copy, guarded){
   extraBets = stored('extraBets', extraBets, arr);
   racePlan = stored('racePlan', racePlan);
   finalSelection = stored('finalSelection', finalSelection);
+  shownChanceOf = stored('shownChanceOf', shownChanceOf);
   for (const [n, get, set] of [['renderPicks', () => renderPicks, f => { renderPicks = f; }], ['renderFactsTab', () => renderFactsTab, f => { renderFactsTab = f; }], ['renderContenders', () => renderContenders, f => { renderContenders = f; }], ['renderRaceCard', () => renderRaceCard, f => { renderRaceCard = f; }], ['renderFullField', () => renderFullField, f => { renderFullField = f; }]]){
     const f0 = get(); set(function(){ const a = arguments, t = this; return withStore(() => f0.apply(t, a)); });
   }
 }
 </script>
-  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">Overlay Board v5.43 · released 25 December 2026 · build 2026-12-25-f</div>
+  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">Overlay Board v5.44 · released 26 December 2026 · build 2026-12-26-a</div>
 <div id="errBar" class="no-print">
   <div id="errBarMsg"></div>
   <div class="eb-actions">
