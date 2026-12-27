@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Overlay Board v5.44 — Race Card Reader</title>
+<title>Overlay Board v5.45 — Race Card Reader</title>
 <!-- crossorigin lets the browser hand us the REAL message if this script
      throws. Without it every failure inside it arrives as a bare
      "Script error." with no file or line, which is what the red bar was
@@ -1439,7 +1439,7 @@ details.hhf>summary::-webkit-details-marker{display:none}details.hhf>summary::be
 <div id="obBusy" class="ob-busy no-print" role="status" aria-live="polite" hidden><div class="ob-busy-b"><div class="ob-spin"></div><div class="ob-busy-t">Please wait</div><div class="ob-busy-s" id="obBusyStep">Building the card</div></div></div>
 <div class="wrap">
   <header>
-    <p class="eyebrow">Handicapping utility · <span class="ver">v5.44</span> · released 26 December 2026</p>
+    <p class="eyebrow">Handicapping utility · <span class="ver">v5.45</span> · released 26 December 2026</p>
     <h1><span class="flap">O</span><span class="flap">v</span><span class="flap">e</span><span class="flap">r</span><span class="flap">l</span><span class="flap">a</span><span class="flap">y</span> <span class="flap">B</span><span class="flap">o</span><span class="flap">a</span><span class="flap">r</span><span class="flap">d</span></h1>
     <p class="tagline">Upload a Brisnet data file (.DRF, .csv or .zip). Overlay Board lays out the whole card: past performances, scratches, money moves, and where the board likes a horse.</p>
   </header>
@@ -7307,7 +7307,7 @@ function raceFactsTable0(rs, extra, label){
         // v4.97 (Robert, GP 11/21 R3 Lucky Twist: 'is this really up? $12,500 to $10,000'): say both - the tag and the class level
         return (td && lvWord && td !== 'same' && td !== lvWord) ? escHtml(`claiming tag ${td} ($${Math.round(lt).toLocaleString()} \u2192 $${Math.round(tt).toLocaleString()}) but class level ${lvWord}`) + (l && l.track && l.track !== h.trackCode ? escHtml(` (${l.track} \u2192 ${h.trackCode})`) : '') : escHtml(cm) + ' vs last race'; })()}${f.cd ? ` \u00b7 today's tag is ${f.cd.pct}% of its highest in the last 4` : ''}</td>`
       + `<td>${lastTxt}</td>`
-      + `<td class="rf-h2h">${escHtml(h2hCell(h, rows.map(x => x.h)))}${(() => { const ra = rivalsAhead(rs, h); return ra.length ? `<div class="rf-weak">Head-to-head, a weak indicator (it repeats about 1 time in 3): ${ra.map(x => '#' + (x.h.post || '?') + ' ' + escHtml(x.h.horse) + ' (' + escHtml(x.why) + ')').join(', ')}</div>` : ''; })()}</td>`
+      + `<td class="rf-h2h">${escHtml(h2hCell(h, rows.map(x => x.h)))}${(() => { const all = rivalsAhead(rs, h), ra = all.filter(x => !/^rates /.test(x.why)), cc = commonAhead(rs, h); return (cc.length ? `<div class="rf-weak"><b>Rated behind on common company:</b> ${cc.slice(0, 3).map(c => '#' + (c.fav.post || '?') + ' ' + escHtml(c.fav.horse) + ' by ' + (Math.round(c.sep * 10) / 10) + ' lengths (both lost to ' + escHtml(c.via) + ')').join(', ')}</div>` : '') + (ra.length ? `<div class="rf-weak">Head-to-head, a weak indicator (it repeats about 1 time in 3): ${ra.map(x => '#' + (x.h.post || '?') + ' ' + escHtml(x.h.horse) + ' (' + escHtml(x.why) + ')').join(', ')}</div>` : ''); })()}</td>`
       + `<td${cls(f.er && f.er.rank === 1 ? 'best' : '')}>${f.eps != null ? money(Math.round(f.eps)) + ' ' + rk(f.er) : '—'}</td>`
       + `<td>${escHtml(style || '—')}</td>`
       + `<td>${h.layoffDays != null ? h.layoffDays + 'd' : '—'}</td>`
@@ -8879,7 +8879,7 @@ function extraBets(rs){
         const h = finalSelection(rs);
         if (h && live.includes(h) && (h.ppRaces || []).length && !readinessVeto(h) && h.decimalOdds != null && h.decimalOdds >= 3){
           const c = preBetChecks(rs, h), f = (c && c.failed) || [];
-          if (c && f.length <= 1 && !f.some(x => /under 3-2|on the board|no raced rival|^[4-9] against items|^\d\d+ against items/i.test(x))){
+          if (c && f.length <= 1 && !f.some(x => /on common company|under 3-2|on the board|no raced rival|^[4-9] against items|^\d\d+ against items/i.test(x))){
             kept.push({type: 'SHORT', h, tal: (m.get(h) || {}).tally || 0, n: live.length}); rs.__heldXb = null;
           }
         }
@@ -8928,6 +8928,12 @@ function noRacedRival(rs, h){
   const live = (rs.horses || []).filter(x => !isScratchedNow(rs, x));
   return !!h && live.length > 1 && live.includes(h) && (h.ppRaces || []).length > 0 && live.every(x => x === h || !(x.ppRaces || []).length);
 }
+// v5.45 (Robert, GP 12/26 R4: "could common company have warned Highlands Way as a pass?"): both horses lost to the same winner in different races and the rival was beaten
+// less. It does not point to the rival (they win about as often as their chance), but it warns against the pick: win bets with a rival rated ahead won 3 of 16 against 44%
+// expected (3 of 11 and 0 of 5 by half); the other 151 won 58%. So it holds the pick's win bet on its own. No chance, rank or Against count uses it.
+function commonAhead(rs, h){
+  try { const live = (rs.horses || []).filter(x => !isScratchedNow(rs, x)); return findCommonCompany(live).filter(c => c.oth === h && !c.viaInField).sort((a, b) => b.sep - a.sep); } catch(e){ return []; }
+}
 function preBetChecks(rs, h){
   if (!rs || !h || __chkGuard) return null;
   const a2r = (typeof ai2Ready === 'function' && ai2Ready()) ? 1 : 0;
@@ -8961,7 +8967,8 @@ function preBetChecks(rs, h){
   // against items won 16-17% against about 31% on the board's chance, low in both halves.
   let heavyA = false; try { heavyA = (forAgainst(rs, h).A || []).length >= 4; } catch(e){}
   let alone = false; try { alone = noRacedRival(rs, h); if (alone) failed.unshift('no raced rival to compare'); } catch(e){}
-  const out = {failed, hold: short || low || toss || heavyA || alone || failed.length >= 2}; rs.__chk[key] = out; return out;
+  const cc = commonAhead(rs, h); if (cc.length) failed.unshift('#' + (cc[0].fav.post || '?') + ' ' + cc[0].fav.horse + ' rates ' + (Math.round(cc[0].sep * 10) / 10) + ' lengths better on common company (both lost to ' + cc[0].via + ')');
+  const out = {failed, hold: short || low || toss || heavyA || alone || cc.length > 0 || failed.length >= 2}; rs.__chk[key] = out; return out;
 }
 function racePlan(rs){
   let pl = racePlan0(rs);
@@ -11532,7 +11539,7 @@ function stored(name, fn, copy, guarded){
   }
 }
 </script>
-  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">Overlay Board v5.44 · released 26 December 2026 · build 2026-12-26-a</div>
+  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">Overlay Board v5.45 · released 26 December 2026 · build 2026-12-26-b</div>
 <div id="errBar" class="no-print">
   <div id="errBarMsg"></div>
   <div class="eb-actions">
