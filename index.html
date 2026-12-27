@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Overlay Board v5.45 — Race Card Reader</title>
+<title>Overlay Board v5.46 — Race Card Reader</title>
 <!-- crossorigin lets the browser hand us the REAL message if this script
      throws. Without it every failure inside it arrives as a bare
      "Script error." with no file or line, which is what the red bar was
@@ -1439,7 +1439,7 @@ details.hhf>summary::-webkit-details-marker{display:none}details.hhf>summary::be
 <div id="obBusy" class="ob-busy no-print" role="status" aria-live="polite" hidden><div class="ob-busy-b"><div class="ob-spin"></div><div class="ob-busy-t">Please wait</div><div class="ob-busy-s" id="obBusyStep">Building the card</div></div></div>
 <div class="wrap">
   <header>
-    <p class="eyebrow">Handicapping utility · <span class="ver">v5.45</span> · released 26 December 2026</p>
+    <p class="eyebrow">Handicapping utility · <span class="ver">v5.46</span> · released 26 December 2026</p>
     <h1><span class="flap">O</span><span class="flap">v</span><span class="flap">e</span><span class="flap">r</span><span class="flap">l</span><span class="flap">a</span><span class="flap">y</span> <span class="flap">B</span><span class="flap">o</span><span class="flap">a</span><span class="flap">r</span><span class="flap">d</span></h1>
     <p class="tagline">Upload a Brisnet data file (.DRF, .csv or .zip). Overlay Board lays out the whole card: past performances, scratches, money moves, and where the board likes a horse.</p>
   </header>
@@ -8467,7 +8467,7 @@ function recordPlay(rs){
 function upsetPlayHTML(rs){
   if (!upsetGate(rs)){ const r = recordPlay(rs); if (r) return '<div class="hhd-up"><b>RECORD OVER FAVOURITE · only if you play this race:</b> #' + escHtml(r.h.post || '?') + ' ' + escHtml(r.h.horse) + ' (ML ' + oddsFrac(r.h.decimalOdds - 1) + ') to win. Its record ranks above the favourite #' + escHtml(r.fav.post || '?') + ' ' + escHtml(r.fav.horse) + ' (ML ' + oddsFrac(r.fav.decimalOdds - 1) + ') on both the ranking and the for/against tally; the favourite leads only on its price.</div>'; }
   // v5.14: the TOSS-UP line was removed. Once the UPSET races are taken out, the longer-priced of the top two only broke even (165 pass races, +2%).
-  const u = upsetPlay(rs); if (!u) return '';
+  const u = upsetPlay(rs); if (!u || upsetOff(rs)) return '';
   return '<div class="hhd-up"><b>UPSET · smaller play:</b> #' + escHtml(u.h.post || '?') + ' ' + escHtml(u.h.horse) + ' (ML ' + oddsFrac(u.h.decimalOdds - 1) + ') to win, over the vulnerable favourite #'
     + escHtml(u.fav.post || '?') + ' ' + escHtml(u.fav.horse) + ' (ML ' + oddsFrac(u.fav.decimalOdds - 1) + '), whose race has only a ' + Math.max(1, Math.floor(u.gap * 100)) + '-point chance lead.</div>';
 }
@@ -9506,6 +9506,21 @@ function reviewCore(rs, sel){
   return [sel].concat(live.filter(x => x !== sel).sort((a, b) => sc(b) - sc(a))).slice(0, size);
 }
 function againstCount(rs, h){ try { return (forAgainst(rs, h).A || []).length; } catch(e){ return 99; } }
+// v5.46 (Robert, GP 12/26 R10 Lush Lips): a poor last race (5th or worse, beaten 5+ lengths) that came at a class level 5+ points higher or at least a furlong longer than
+// today. Picks with that excuse won 12 of 28 against 32% expected, above expectation in both halves, but the profit came from two long prices, so it makes no bet. It is shown on
+// the pick, and when the pick is also the morning-line favourite the UPSET bet against it is off. That exact setup had not come up on the pool, so no past bet changes.
+function lastRaceExcuse(h){
+  const q = ((h && h.ppRaces) || [])[0]; if (!q) return ''; const fin = parseInt(q.fin, 10); if (isNaN(fin) || fin < 5 || !(q.lenBehind >= 5)) return '';
+  const why = []; if (h.lastClassPar != null && h.todayClassPar != null && h.lastClassPar - h.todayClassPar >= 5) why.push('at a much higher class');
+  const d = Math.abs(+q.distYds) || 0, t = Math.abs(+h.raceDistYds) || 0; if (d && t && d - t >= 220) why.push('at a longer distance');
+  return why.length ? 'poor last race has an excuse: ' + ordinalOf(fin) + ' ' + why.join(' and ') : '';
+}
+function recentBullet(h){
+  const t = String((h && h.raceDateYmd) || ''); const ymd = x => Date.UTC(+x.slice(0, 4), +x.slice(4, 6) - 1, +x.slice(6, 8)) / 864e5; if (t.length !== 8) return '';
+  const w = (h.ppWorks || []).find(x => /^\s*-/.test(String(x.time)) && String(x.date || '').length === 8 && ymd(t) - ymd(String(x.date)) <= 21 && x.of >= 2); if (!w) return '';
+  return 'bullet work ' + fmtPPDate(w.date) + ', fastest of ' + w.of;
+}
+function upsetOff(rs){ try { const u = upsetPlay(rs), sel = finalSelection(rs); return !!(u && sel && u.fav === sel && u.h !== sel && lastRaceExcuse(sel)); } catch(e){ return false; } }
 function cleanHorse(rs){
   try {
     const pl = racePlan(rs); if ((pl && pl.win) || extraBets(rs).length) return null; const sel = finalSelection(rs); if (!sel || window.__obFiguresOnly) return null;
@@ -9517,7 +9532,7 @@ function cleanHorse(rs){
 // UPSET. The card used to say PASS and suggest the UPSET horse to win underneath; the pool backs the UPSET play in both halves, so it is the bet.
 function altPlay(rs){
   const c = cleanHorse(rs); if (c) return {h: c, kind: 'CLEAN HORSE', low: 'clean horse'};
-  try { const pl = racePlan(rs); if ((pl && pl.win) || extraBets(rs).length || window.__obFiguresOnly) return null; const u = upsetPlay(rs), sel = finalSelection(rs); return u && sel && u.h !== sel ? {h: u.h, kind: 'UPSET', low: 'upset', fav: u.fav} : null; } catch(e){ return null; }
+  try { const pl = racePlan(rs); if ((pl && pl.win) || extraBets(rs).length || window.__obFiguresOnly) return null; const u = upsetPlay(rs), sel = finalSelection(rs); return u && sel && u.h !== sel && !upsetOff(rs) ? {h: u.h, kind: 'UPSET', low: 'upset', fav: u.fav} : null; } catch(e){ return null; }
 }
 function altWhy(alt){
   return alt.fav ? 'The board has no clear leader, and this horse is close to the top at a much better price than the favorite, #' + (alt.fav.post || '?') + ' ' + alt.fav.horse + '.' : 'The only one of the potential winners with nothing against it.';
@@ -9530,6 +9545,7 @@ function cleanHorseHTML(rs, alt){
 }
 function reviewDecisionHTML(rs, sel, alt){
   if (alt) return `<div class="rv-d"><b>Decision:</b> #${escHtml(alt.h.post || '?')} ${escHtml(alt.h.horse)} to win${alt.fav ? ', the upset play over the favorite, #' + escHtml(alt.fav.post || '?') + ' ' + escHtml(alt.fav.horse) : ', the only one with nothing against it'}.</div>`;
+  if (upsetOff(rs)) return `<div class="rv-d"><b>Decision:</b> pass; #${escHtml(sel.post || '?')} ${escHtml(sel.horse)} is the favorite and its poor last race has an excuse, so there is no upset bet against it.</div>`;
   const c = reviewCore(rs, sel).filter(h => (h.ppRaces || []).length && againstCount(rs, h) === 0); const nm = h => '#' + escHtml(h.post || '?') + ' ' + escHtml(h.horse);
   const why = !c.length ? 'every horse with a race on file has something against it' : c.length > 1 ? c.map(nm).join(' and ') + ' both have nothing against them, so neither stands out'.replace('both', c.length > 2 ? 'all' : 'both').replace('neither stands', c.length > 2 ? 'none stands' : 'neither stands')
     : c[0] === sel ? nm(sel) + ' is the only clean one, but it is the pick and did not pass the bet checks' : (c[0].ppRaces || []).length < 3 ? nm(c[0]) + ' has nothing against it but only ' + (c[0].ppRaces || []).length + ' past race' + ((c[0].ppRaces || []).length > 1 ? 's' : '') : nm(c[0]) + ' has nothing against it but does not qualify at its morning line or beside an unraced horse';
@@ -9549,19 +9565,20 @@ function reviewListHTML(rs, sel){
   try {
     const r = reviewList(rs, sel); if (!r) return ''; const pc = shownChanceOf(rs); const race = String(rs.race).trim();
     const cut = t => { const x = String(t).replace(/\(shared\)/, '[shared]').replace(/\s*\([^)]*\)/g, '').replace(/:.*$/, '').replace('[shared]', '(shared)').trim(); return x.length > 62 ? x.slice(0, 60).replace(/\s+\S*$/, '') + '\u2026' : x; };
-    let sw = null, up = null; try { sw = sharpestWorks(rs); } catch(e){} try { up = upsetPlay(rs); } catch(e){}
+    let sw = null, up = null; try { sw = sharpestWorks(rs); } catch(e){} try { up = upsetOff(rs) ? null : upsetPlay(rs); } catch(e){}
     const a2 = (typeof ai2Ready === 'function' && ai2Ready()) ? ai2ModelPick(rs) : null; const alone = noRacedRival(rs, sel); const sh = raceShape(rs, true);
     const rmv = riderMove(rs, sel), alt = altPlay(rs), cln = alt ? alt.h : null;
     if (alone) return '<div class="rv"><div class="rv-h">POTENTIAL WINNERS</div><div class="rv-row"><div class="rv-n">No short list: none of the rivals has ever raced, so none can be set aside.</div></div></div>';
     const row = h => {
       let fa = {F: [], A: []}; try { fa = forAgainst(rs, h); } catch(e){}
       const raced = (h.ppRaces || []).length > 0; const F = (fa.F || []).filter(x => !/^morning-line favourite/.test(x)).map(cut), A = (fa.A || []).map(cut);
+      if (h === sel){ const b = recentBullet(h), x = lastRaceExcuse(h); if (b) F.unshift(b); if (x) F.unshift(x); }
       if (sw && sw.h === h) F.unshift('sharpest works: ' + sw.n + ' bullets');
       if (rmv && rmv.to === h) F.unshift(riderName(rmv.rider) + ' rides here instead of the pick');
       const tags = [cln === h ? 'BET' : '', h === sel ? 'PICK' : '', a2 === h ? 'AI(2)' : '', up && up.h === h ? 'UPSET' : ''].filter(Boolean).map(t => `<span class="rv-tag">${t}</span>`).join('');
       const p = pc(h); const num = [h.decimalOdds != null ? oddsFrac(h.decimalOdds - 1) : '', !alone && raced && p ? Math.round(p * 100) + '%' : ''].filter(Boolean).join(' \u00b7 ');
       const txt = !raced ? '<div class="rv-n">first-time starter, no race to judge</div>'
-        : (F.length ? `<div class="rv-f">+ ${escHtml(F.slice(0, 2).join('; '))}</div>` : '') + (A.length ? `<div class="rv-a">\u2212 ${A.length} against: ${escHtml(A[0])}</div>` : '<div class="rv-f"><b>0 against</b></div>');
+        : (F.length ? `<div class="rv-f">+ ${escHtml(F.slice(0, h === sel && (lastRaceExcuse(h) || recentBullet(h)) ? 3 : 2).join('; '))}</div>` : '') + (A.length ? `<div class="rv-a">\u2212 ${A.length} against: ${escHtml(A[0])}</div>` : '<div class="rv-f"><b>0 against</b></div>');
       return `<div class="rv-row"><div class="rv-top"><a href="#" class="pp-link rv-nm" data-pp-race="${escAttr(race)}" data-pp-horse="${escAttr(h.horse)}">#${escHtml(h.post || '?')} ${escHtml(h.horse)}</a>${tags}<span class="rv-num">${num}</span></div>${txt}</div>`;
     };
     const two = sh && sh.kind === 'two' && !alone ? '<div class="rv-two">TWO-HORSE RACE \u00b7 #' + escHtml(sh.a.post || '?') + ' and #' + escHtml(sh.b.post || '?') + '</div>' : '';
@@ -11539,7 +11556,7 @@ function stored(name, fn, copy, guarded){
   }
 }
 </script>
-  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">Overlay Board v5.45 · released 26 December 2026 · build 2026-12-26-b</div>
+  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">Overlay Board v5.46 · released 26 December 2026 · build 2026-12-26-c</div>
 <div id="errBar" class="no-print">
   <div id="errBarMsg"></div>
   <div class="eb-actions">
