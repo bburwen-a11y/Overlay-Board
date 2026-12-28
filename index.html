@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Overlay Board v5.46 — Race Card Reader</title>
+<title>Overlay Board v5.47 — Race Card Reader</title>
 <!-- crossorigin lets the browser hand us the REAL message if this script
      throws. Without it every failure inside it arrives as a bare
      "Script error." with no file or line, which is what the red bar was
@@ -1439,7 +1439,7 @@ details.hhf>summary::-webkit-details-marker{display:none}details.hhf>summary::be
 <div id="obBusy" class="ob-busy no-print" role="status" aria-live="polite" hidden><div class="ob-busy-b"><div class="ob-spin"></div><div class="ob-busy-t">Please wait</div><div class="ob-busy-s" id="obBusyStep">Building the card</div></div></div>
 <div class="wrap">
   <header>
-    <p class="eyebrow">Handicapping utility · <span class="ver">v5.46</span> · released 26 December 2026</p>
+    <p class="eyebrow">Handicapping utility · <span class="ver">v5.47</span> · released 28 December 2026</p>
     <h1><span class="flap">O</span><span class="flap">v</span><span class="flap">e</span><span class="flap">r</span><span class="flap">l</span><span class="flap">a</span><span class="flap">y</span> <span class="flap">B</span><span class="flap">o</span><span class="flap">a</span><span class="flap">r</span><span class="flap">d</span></h1>
     <p class="tagline">Upload a Brisnet data file (.DRF, .csv or .zip). Overlay Board lays out the whole card: past performances, scratches, money moves, and where the board likes a horse.</p>
   </header>
@@ -7028,6 +7028,12 @@ function pickWarnings(rs, h){
   const live = (rs.horses || []).filter(x => !x.scratched);
   const lr = rankIn(live, h, x => x.lastSpd);
   if (!lr || lr.rank !== 1 || lr.tied) out.push(lr ? `last figure ranks #${lr.rank}${lr.tied ? ' tied' : ''}, not top alone` : 'no last figure to compare');
+  else {
+    // v5.47 (Robert, GP 12/27 R9 Conviction 90 vs Golden Peak 89): a last figure that is top by only 1-2 points counts
+    // as this same sign. Picks like that won no more often than Picks whose last figure was not top, in both halves of the pool.
+    const lf = live.filter(x => x !== h && x.lastSpd != null).sort((p, q) => q.lastSpd - p.lastSpd)[0];
+    if (lf && h.lastSpd != null && h.lastSpd - lf.lastSpd <= 2) out.push(`last figure ${h.lastSpd} leads ${lf.horse} (${lf.lastSpd}) by only ${h.lastSpd - lf.lastSpd}`);
+  }
   const a = live.map(x => ({x, v: avg3Of(x)})).filter(t => t.v != null).sort((p, q) => q.v - p.v);
   if (a.length >= 2 && a[0].x === h && a[0].v - a[1].v <= 1)
     out.push(`three-race average leads ${a[1].x.horse} by only ${(a[0].v - a[1].v).toFixed(2)}`);
@@ -11556,7 +11562,7 @@ function stored(name, fn, copy, guarded){
   }
 }
 </script>
-  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">Overlay Board v5.46 · released 26 December 2026 · build 2026-12-26-c</div>
+  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">Overlay Board v5.47 · released 28 December 2026 · build 2026-12-28-a</div>
 <div id="errBar" class="no-print">
   <div id="errBarMsg"></div>
   <div class="eb-actions">
