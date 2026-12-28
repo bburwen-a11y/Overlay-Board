@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Overlay Board v5.47 — Race Card Reader</title>
+<title>Overlay Board v5.50 — Race Card Reader</title>
 <!-- crossorigin lets the browser hand us the REAL message if this script
      throws. Without it every failure inside it arrives as a bare
      "Script error." with no file or line, which is what the red bar was
@@ -205,6 +205,7 @@
   .help-block h3{font-size:15px; margin:0 0 6px; color:var(--ink);}
   .help-block p{margin:0 0 8px; font-size:13px; line-height:1.55; color:var(--ink-soft);}
   .help-block p b{color:var(--ink);}
+  .help-block ul{margin:0 0 10px; padding-left:20px; font-size:13px; line-height:1.55; color:var(--ink-soft);}
   .help-status{display:inline-block; font-family:var(--mono); font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:3px; margin-left:6px;}
   .help-tested{background:#e7f3ea; color:#1f6b3a;}
   .help-leaning{background:#fff3d0; color:#8a6a26;}
@@ -1439,7 +1440,7 @@ details.hhf>summary::-webkit-details-marker{display:none}details.hhf>summary::be
 <div id="obBusy" class="ob-busy no-print" role="status" aria-live="polite" hidden><div class="ob-busy-b"><div class="ob-spin"></div><div class="ob-busy-t">Please wait</div><div class="ob-busy-s" id="obBusyStep">Building the card</div></div></div>
 <div class="wrap">
   <header>
-    <p class="eyebrow">Handicapping utility · <span class="ver">v5.47</span> · released 28 December 2026</p>
+    <p class="eyebrow">Handicapping utility · <span class="ver">v5.50</span> · released 27 December 2026</p>
     <h1><span class="flap">O</span><span class="flap">v</span><span class="flap">e</span><span class="flap">r</span><span class="flap">l</span><span class="flap">a</span><span class="flap">y</span> <span class="flap">B</span><span class="flap">o</span><span class="flap">a</span><span class="flap">r</span><span class="flap">d</span></h1>
     <p class="tagline">Upload a Brisnet data file (.DRF, .csv or .zip). Overlay Board lays out the whole card: past performances, scratches, money moves, and where the board likes a horse.</p>
   </header>
@@ -1540,107 +1541,96 @@ details.hhf>summary::-webkit-details-marker{display:none}details.hhf>summary::be
 
       <div class="help-block help-guide">
       <h3>The tabs</h3>
-      <p><b>Decisions</b> — one card per race: the decision and nothing else. <b>Race card</b> — the full field, race by race, with <i>Full field</i> and <i>True contenders only</i> buttons. <b>Race facts</b> — one fold per race: the warnings and the reason for the pick, every horse side by side, contenders vs pretenders, form detail, and previous meetings. Tap any horse name for its full past performances. <b>Printable page</b> — the card laid out for printing, with a <b>Save as PDF</b> button that makes a clean decision sheet and opens your phone's share sheet.</p>
+      <p><b>Decisions</b>: one card per race with the decision. <b>Race card</b>: the full field, race by race. <b>Race facts</b>: the reasons, with every horse side by side, form detail and previous meetings. <b>Printable page</b>: the whole card on one sheet, with <b>Save as PDF</b>.</p>
+      <p>Tap any underlined horse name for its full past performances. Tap the name again there, or close it, to go back to where you were.</p>
+      </div>
+
+      <div class="help-block">
       <h3>Reading a decision card</h3>
-      <p><b>Top row:</b> race number, distance and surface, class, number of runners, and the board's <b>chance</b> for its pick — that horse's share of the field's chance, worked out from the rank score and case score and then adjusted for the warnings (not a win probability or a price). The pick is the board's final selection after the warnings are weighed.</p>
-      <p><b>Confidence level:</b> the pick's blended chance — the morning-line price and the board's own chance weighed together, about 2 to 1. HIGH is 45% or more, MODERATE 35% to 45%, LOW under 35%; if AI(2) ranks a different horse first, the level is one step lower. A race with a win bet reads BET RACE. Confidence says how likely the pick is to win; it is not a price check, which is what the bet tiers do.</p>
-      <p><b>The plan:</b> PLAY — WIN BET ONLY (the win bet stands, exotics stay off), PLAY, or SKIP, with the reason printed under it. Then the tier line and its tested win percentage (see Tiers and percentages), the value-price line on win bets, the AI(1)/AI(2) line (do the two other methods agree with the pick), a one-line pace note, a race-type chip (how often the board's picks win in that type of race), and warning chips. A chip opens that race's facts.</p>
-      <h3>When the pick moves, and when to trust the morning line</h3>
-      <p>In a race with no bet, if the second-best chance is within 10 points of the leader and that horse is the morning-line favourite or AI(2)'s top pick, and has not faded late in most of its last three races, the pick moves to it; the card says so. A pick that faded late in most of its last three races drops one confidence step. The chip "Morning line reliable here" or "not reliable here" says whether the favourite has been worth trusting in races of this kind (turf, allowance and stakes, short-priced favourites and fields with no first-time starters, against claiming races, first-time-starter favourites and long-priced favourites). On a bet, the card also notes a poor record on today's surface and a race graded RED. The one exception is a readiness check: there is no win bet on a horse whose last race finished 7th or worse and that has no win in its last 6 starts. In a low-confidence race, Race facts also adds a second look: the next four horses by chance after the pick, with a tag where one is the morning-line favourite, AI(2)'s top pick or the top earner per start. These notes change no other bet. In Race facts each horse also shows, in bold, the signals it carries: AI(2)'s pick, #1 on ability, #1 on chance, morning-line favourite, top earner per start, and #1 on rank score. A contender that ran within 45 days and worked within 14 days is also labelled FRESH, with the two dates. A horse carrying two or more is shown in solid. These tags change no chance, pick, tier or bet. Race facts also say whether the race shapes up as a two-horse race or is wide open, from how much of the chance the top two horses hold.</p>
-      <h3>Where the board makes no win bet</h3>
-      <p>There is no win bet in a maiden special weight race or in a wide-open race (the top two horses hold under 43% of the chance), whatever the tier, and none on a horse whose last race finished 7th or worse with no win in its last 6. Race facts says so on those races. The pick and its confidence are still shown.</p>
-      <h3>Winner details only</h3>
-      <p>The default view shows only what the history has shown to help pick winners. It hides the pace lines, the poor-record-on-today's-surface note, the CORE lines, the second-look list, and the signal tags for rank score and top earner. The FRESH label stays. A line in Race facts names the rank-score leader when it has two or more warning signs (a rank score of 5 or worse, a lead under 3 points, not the morning-line favourite) or is not the pick. The Winner details only button switches everything back on.</p>
-      <h3>First-time starters</h3>
-      <p>In a lightly raced field a first-time starter is ranked by its morning line, but never above the best horse that has raced: it sits just behind that horse.</p>
-      <p>A first-time starter has no past performances to read, so the board never names one as its pick. When one leads the ranking the card says so and gives no pick and no bet; the best horse that has raced is listed in Race facts. In the past performances the <b>Run</b> column shows a past race's running line — positions at the first call, second call, stretch and finish, with the field size — and the early-speed note quotes the last race's running line so the number can be checked against it.</p>
-      <h3>Warning chips</h3>
-      <p><b>Layoff plus / Layoff warning</b> — notes for horses coming back from a break: the fastest 4f work in the race after 180+ days off (ready to fire), a sprint/route switch after 180+ days off, or a poor last race with fewer than two works in 30 days after 60+ days off (not ready). They are shown for your judgment and do not change the pick or the bet.</p><p><b>Wide open</b> and <b>Two-horse</b> — see When the two methods disagree. <b>Fragile favourite</b> — a short-priced favourite with signs it can finish out of the money. <b>Debut runner to watch</b> — a first-time starter the odds-maker rates as live. <b>Close call</b> — the best rival's blended chance is within 5 points of the pick's, so the race is close to a coin flip between the two. <b>Lone speed</b> / <b>Contested pace</b> — how the early speed sets up. Each chip's full text is in that race's Race facts fold.</p>
+      <p><b>BET</b> means one horse to win. <b>PASS</b> means no win bet; the board still names its top pick.</p>
+      <p><b>STRONGEST</b>: a standard win bet, or a horse with a 40% or higher chance and a 20-point lead. <b>STANDARD</b>: any other bet on the pick. <b>CAUTIOUS</b>: the bet is a favourite with signs it could finish out of the money.</p>
+      <p><b>Over #…</b> names the main challengers. The first one named is the main threat.</p>
+      <p><b>Chance</b> is the horse's share of the race, worked out from its rank score and case score. It is not the odds. <b>Fair price</b> is what that chance is worth as odds; an <b>overlay</b> means the morning line is longer than that. <b>Market</b> is the morning line's share.</p>
+      <p>The chance shown is lowered in two cases: a horse with four or more Against items, and a pick that failed two or more bet checks. The points go to its rivals.</p>
+      <p><b>AI(1)</b> is this board. <b>AI(2)</b> is a second ranking run on the same field, which does not use the morning line. <b>AGREEMENT</b> means both chose the same horse. <b>DISAGREEMENT</b> does not hold a bet.</p>
+      </div>
+
+      <div class="help-block">
+      <h3>The kinds of win bet</h3>
+      <p><b>Standard</b>: the board's top-ranked horse is strong on figures, Prime Power and case, and passes the bet checks.</p>
+      <p><b>ALLOWANCE or STAKES PICK</b>: the top pick in one of those races, at 2-1 or longer.</p>
+      <p><b>CLEAR LEADER</b>: the top chance by 30 points or more, at 3-2 or longer.</p>
+      <p><b>SHORT FIELD</b>: the pick in a field of six or fewer after scratches, at 2-1 or longer, with one failed check at most. A toss-up does not hold this one.</p>
+      <p><b>CLEAN HORSE</b>: when the pick is not a bet, and exactly one of the other main potential winners has nothing against it. It needs three past races and 3-2 or longer.</p>
+      <p><b>UPSET</b>: when the pick is not a bet, there is no clean horse, the favourite is 2-1 or shorter and the board's top two are within 10 points. The bet is the board's second horse, at 4-1 or longer. There is no upset bet when the favourite is the pick and its poor last race has an excuse.</p>
+      </div>
+
+      <div class="help-block">
+      <h3>What holds a bet on the pick</h3>
+      <p><b>Any one of these holds it:</b></p>
+      <ul>
+        <li>morning line under 3-2</li>
+        <li>4th or lower on the board's chance</li>
+        <li>toss-up: the top two are within 10 points</li>
+        <li>four or more Against items</li>
+        <li>a rival rated ahead of it on common company</li>
+        <li>no rival has ever raced</li>
+        <li>last race 7th or worse with no win in its last six</li>
+        <li>a maiden special weight race, or a wide-open race</li>
+      </ul>
+      <p><b>Any two of these hold it:</b></p>
+      <ul>
+        <li>chance below its morning-line share</li>
+        <li>nine or more runners</li>
+        <li>three Against items</li>
+        <li>a claiming race (in an optional claimer, only if entered for the tag)</li>
+      </ul>
+      <p>A first-time starter is never the pick or the bet.</p>
+      </div>
+
+      <div class="help-block">
+      <h3>When the race is a pass</h3>
+      <p>The badge says why. <b>NEAR MISS</b>: a good chance or a good price, one failed check at most. <b>TOO CLOSE</b>: the top two are within 10 points. <b>PRICE TOO SHORT</b>: under 3-2.</p>
+      <p><b>POTENTIAL WINNERS</b> are the few horses worth reviewing, with the main points for (+) and against (−). <b>Set aside</b> horses are less likely but can still win. <b>Crossed off</b> horses are the least likely.</p>
+      <p><b>WORTH A LOOK</b>: a scratch could turn the race into a bet. <b>RECORD OVER FAVOURITE</b>: a horse whose record ranks above the favourite's, for those who choose to play the race.</p>
+      <p><b>What if</b> recomputes the race without a horse you choose. It never changes the pick or a bet. Use Scratch only for a horse that is really out.</p>
+      </div>
+
+      <div class="help-block">
+      <h3>Signs beside the pick</h3>
+      <p><b>Loss signs</b> are weak points in the pick's record: in the money in under 60% of its last four, last figure not on top or on top by only 1 or 2 points, a three-race average lead of a point or less, 7-2 or longer, or off more than 90 days.</p>
+      <p><b>Strong sign</b>: an allowance race with eight or fewer runners, or the best Prime Power with no more than one loss sign.</p>
+      <p><b>Excuse</b>: the poor last race came at a much higher class or a longer distance. <b>Bullet work</b>: the fastest work of the morning at that distance, in the last three weeks.</p>
+      <p><b>Rider switch</b>: the rider from the pick's last race is on a rival today. On the Race card, a rider change shows the old and new riders and their win percentages.</p>
+      <p><b>No fast works</b>: a first-time starter with three or more ranked works, none in the fastest fifth of its morning.</p>
+      </div>
+
+      <div class="help-block">
       <h3>Rank score and case score</h3>
-      <p><b>RS</b> (rank score) adds the horse's rank on the figures, Prime Power and morning line; lower is better. Penalties are then added: ⊖ fade signals add 5 each, ⬇ trouble or surface flags add 10, and "not competitive at level" adds 3. <b>CS</b> (case score) ranks horses by their favourable minus unfavourable race facts — the For and Against lists; the case tally is that difference.</p>
-      <h3>Saving a PDF</h3>
-      <p>On the Printable page tab, <b>Save as PDF</b> writes a decision sheet — every race's pick, chance, confidence, bet line, warnings and a full-field table — and opens the share sheet so you can Save to Files, AirDrop, email or print it. If your browser has no share sheet, the PDF downloads or opens in a new tab.</p>
+      <p><b>RS</b> (rank score) adds the horse's rank on figures, Prime Power and morning line. Lower is better. Added penalties: 5 for each ⊖ fade signal, 10 for each ⬇ flag, 3 if never competitive at today's level.</p>
+      <p><b>CS</b> (case score) ranks the horses by For items minus Against items. The number in brackets is that difference.</p>
       </div>
 
       <div class="help-block">
-        <h3>The figure favourite <span class="help-status help-display">frozen rule</span></h3>
-        <p>Only the <b>morning-line favourite</b> is ever eligible — nobody else can be named. It becomes the figure favourite under one condition: it also holds the field's <b>sole</b> highest mean of its last three speed figures. A tie at the top doesn't count. Second on that figure doesn't count. Needs three runners in the race carrying a figure at all.</p>
-        <p>That's the whole rule. Nothing about readability, pace, works, or barn entries touches it — those all sit next to the figure favourite as information, never as a gate.</p>
+      <h3>In Race facts</h3>
+      <p><b>Common company</b>: two horses that lost to the same rival, compared by how far each was beaten.</p>
+      <p><b>FAIR (DATA)</b>: the price a horse's own record would justify, with no odds used. <b>ABILITY</b> is its rank on that price.</p>
+      <p><b>Confidence</b>: the morning line and the board's chance weighed together, about 2 to 1. HIGH is 45% or more, MODERATE 35% or more, LOW below that. It drops a step if AI(2) prefers another horse or the pick has faded late in most of its last three.</p>
+      <p><b>POTENTIAL</b>, when AI(1) and AI(2) agree: STRONG when both rate the horse 35% or more, GOOD when only the board does, LIMITED when the board's chance is under 35%.</p>
+      <p><b>FRESH</b>: ran within 45 days and worked within 14.</p>
+      <p><b>Figure favourite</b>: the morning-line favourite, when it alone has the best three-race figure average.</p>
+      <p><b>Layoff plus</b>: a sign the horse is ready after a break. <b>Layoff warning</b>: a sign it is not. Both are for reading only.</p>
+      <p><b>Information score</b>: how much past-performance data the race has. It says nothing about any one horse.</p>
       </div>
 
       <div class="help-block">
-        <h3>Price play <span class="help-status help-display">fallback rule</span></h3>
-        <p>Used only when no figure favourite fires: the morning-line favourite is <b>second</b> in the field on career earnings per start. A separate, weaker line — logged, never treated the same as a figure favourite.</p>
-      </div>
-
-      <div class="help-block">
-        <h3>Contenders / Questionable / Pretenders</h3>
-        <p>Every runner sorted into one of three buckets based on price and form evidence. Contenders are live. Questionable horses lack clean evidence either way. Pretenders are priced out with nothing to rescue them. This is what "Also with a shot" and Top 4 both draw from.</p>
-      </div>
-
-      <div class="help-block">
-        <h3>Top 4 probable</h3>
-        <p>The four highest-ranked Contenders by figure, shown per race under Race facts ("Top 4 probable, with form detail"). Tap any name to open its full past performances; tap the name again inside that view to come straight back.</p>
-      </div>
-
-      <div class="help-block">
-        <h3>Also with a shot</h3>
-        <p>The rest of the field, ordered by the same read that flagged Army's Marauder — competitive-at-today's-level ratio first, earnings per start as the tiebreaker. Not by price. A horse with no comparable starts to judge sorts to the end, not the top.</p>
-      </div>
-
-
-      <div class="help-block">
-        <h3>Worth a second look — pace <span class="help-status help-display">display only</span></h3>
-        <p>Fires when the figure favourite's own last three starts show a fading majority (2 of 3, read from the pace figures below) <b>and</b> a genuine Contender in the same field shows the opposite. Doesn't change the figure favourite.</p>
-      </div>
-
-      <div class="help-block">
-        <h3>When the two methods disagree</h3>
-        <p>The <b>POTENTIAL</b> line says what the agreement of AI(1) and AI(2) has meant. When they pick the same horse: <b>STRONG</b> (the pick's chance is 35% or more and AI(2)'s share 35% or more), <b>GOOD</b> (chance 35% or more, a lower share) or <b>LIMITED</b> (chance under 35%). When they pick different horses, the DISAGREEMENT line names both. Whether the race is a two-horse race or wide open is a separate fact, from how much of the chance the top two horses hold (Shape of the race). On a passed race the badge says what kind of pass it is. <b>NEAR MISS</b>: a good chance or a price above its chance, with one failed check at most. <b>TOO CLOSE</b>: the top two are within 10 points. <b>PRICE TOO SHORT</b>: a morning line under 3-2. PASS alone: not strong enough. <b>POTENTIAL WINNERS</b> then lists the few horses worth reviewing, with the main point for (+) and against (−) each, and the rest are set aside in order of strength, with the horse that has the most early speed marked. A horse with four or more Against items and a chance of 15% or more has its shown chance lowered, with the points shared among its rivals. <b>What if</b> on each race recomputes it with a horse you choose left out, beside the official numbers; it never changes the pick or a bet, so use Scratch only for a horse that is really out. <b>Rider switch</b> appears when the rider from the pick's last race is on a rival today; in a passed race that rival joins the review list. A set-aside horse can still win. <b>Crossed off</b> horses, also left out of Quick View, are the least likely: a very small share of the race after scratches, or a small share with four or more Against items. A <b>TWO-HORSE RACE</b> banner appears when the top two hold 62% or more and are less than 30 points apart; a bigger lead is called one clear leader.</p>
-        <h3>Tiers and percentages</h3>
-        <p>Each race shows a tier for its named horse and the share of such horses that won on the cards in the pack: <b>Tier 1</b> DEFINITIVE with a clear #1 in a race that passes the race screen (79%) · <b>Tier 2</b> DEFINITIVE (72%) · <b>Tier 3</b> SOLID PICK (53%) · <b>Tier 4</b> CONDITIONAL, when morning line 2-1 or higher (82%) · <b>Tier 5</b> top pick with HIGH confidence, no win bet (72%) · <b>Tier 6</b> top pick with MODERATE confidence, no win bet (50%) · <b>Tier 7</b> top pick with LOW confidence, no win bet (27%). Confidence is the pick's blended chance, the morning-line price and the board's own chance weighed together: HIGH is 45% or more (such picks won 80% of the time), MODERATE 35% to 45% (52%), LOW under 35% (29%). When AI(2) ranks a different horse first the level drops one step. Tiers 1-3 are bets, Tier 4 only at 2-1 or higher; Tiers 5-7 carry no win-bet edge and say so. These are past results on the pack's cards, which the rules were built from; on new cards expect them to run a few points lower. When you record winners on the race cards, the percentages blend in your own results, and the scorecard at the top of the board shows how each tier, bet type and confidence level is doing.</p>
-        <h3>BET — SOLID PICK</h3>
-        <p>A win bet on the top-ranked horse when neither DEFINITIVE nor CONDITIONAL applies, and either (A) its morning line is 8-5 or shorter, it has the best Prime Power in the field, at most one no-finish trip comment in its last four, and the race is not low priority; or (B) its morning line is 2-1 or shorter, the field has 8 or fewer runners, it has the best last figure in the field, and its case tally is +4 or better.</p>
-        <h3>Figure leader and value dropper</h3>
-        <p><b>PRE-BET CHECKS</b>: before any win bet the horse is checked four ways: is its chance below its morning-line share; are there 9 or more runners; does it carry 3 or more Against items; is the race a maiden special weight or claiming race (in an optional claimer, only a horse entered for the tag counts). With 2 or more checks failed the win bet is held, and a morning line under 3-2, or a horse ranked 4th or lower on the board's chance, or a toss-up (the board's top two within 10 points), or 4 or more against items, or a race where no rival has ever run, holds it on its own. <b>SHORT FIELD</b>: in a field of six or fewer after scratches, the pick is a win bet at a morning line of 2-1 or longer when it fails one check at most; being a toss-up does not hold it. <b>CLEAN HORSE</b>: in a passed race, when exactly one of the main potential winners has nothing against it and it is not the top pick, that horse is the win bet, at a morning line of 3-2 or longer with three or more past races on file. The Decision line under Potential Winners says which horse it is, or why none stands out. A passed race can carry a WORTH A LOOK line when a scratch could turn it into a bet (a held horse whose only extra failure is the field size or a toss-up, or a leader 25 to 29 chance points clear); load the scratch feed and the board decides. A WATCH line names AI(2)'s horse when it has a 25%+ chance at 3-1 or longer; that one is your call and is never made a bet. <b>UPSET</b> is the win bet in a passed race with no clean horse when the morning-line favourite is 2-1 or shorter and the board's top two are within 10 chance points: the bet is the board's #2 at 4-1 or longer. It wins less often than the other bets and depends on its price. When AI(2)'s pick is not among the potential winners, it is tagged under Set aside. A RECORD OVER FAVOURITE line appears on a passed race when the board's top horse is the morning-line favourite but another horse ranks above it on both the ranking and the for/against tally; that horse becomes the pick, and the line names it only for those who choose to play the race. Bets are marked STRONGEST (a standard win bet, or 40%+ chance with a 20-point lead) or STANDARD, and all bets are to win. The fair price is the odds the board's chance is worth; when the morning line is longer than that, the bet pays more than the horse's chance needs. On an all-weather track the surface record is the horse's all-weather record, and past all-weather races are not counted as dirt. AI(2) disagreeing is shown on the card but does not hold a bet. Further win bets, independent of the tiers. Agreement between AI(1) and AI(2) is shown as support but is no longer a bet on its own. <b>ALLOWANCE PICK</b>: the top pick in an allowance race, at 2-1 or higher, when the race has no other bet. <b>CLEAR LEADER</b>: the board's top chance, ahead of the next horse by 30 points or more, at 3-2 or longer, when the race has no other bet. <b>VALUE DROPPER</b> was retired in v4.29: once the fair-odds comparison was corrected, it no longer paid. Both stand even in races otherwise marked SKIP; exactas in those races stay off.</p>
-        <h3>Value price (stake guide)</h3>
-        <p>Every Tier 1–4 win bet shows a value price worked out from the board's own chance for the horse. At that price or longer the board suggests a double stake; below it a single stake. On past cards this kept every bet and returned more than flat staking, because the well-priced bets have paid best. The board never names dollar amounts.</p>
-        <h3>Downgraded bets</h3>
-        <p>A SOLID PICK or CONDITIONAL horse with any Against item drops one tier: a SOLID PICK becomes a win bet only at 2-1 or higher, and a CONDITIONAL becomes no win bet. A CONDITIONAL bet also needs a morning line of 2-1 or longer: it never relies on a horse drifting up to 2-1. The tier line says it was downgraded and why. DEFINITIVE bets (Tiers 1-2) are not downgraded; a vulnerable one is flagged instead.</p>
-        <h3>Strong challengers</h3>
-        <p>The tier line names any strong challenger: a contender that beats the top-ranked horse on two or more of Prime Power, last figure and early speed. Their edges are in Race Facts under EDGES OVER #1.</p>
-        <h3>Ability and fair odds</h3>
-        <p><b>FAIR (DATA)</b> is the price each horse's own record would justify, worked out from the past performances alone, with no odds of any kind: its 3-race, last and best figures against the best in today's field, its Prime Power against the best, its early-speed points, how often it was in the money in its last four starts, whether it won last time, any ⬇ flags or ⊖ fades, and whether it is a first-time starter. <b>ABILITY</b> is the horse's rank in the field on those same fair odds — #1 has the strongest record. Under FAIR, <i>ML shorter</i> means the morning line rates the horse better than its record does; <i>ML longer</i> means the record rates it better than the morning line.</p>
-        <h3>Concurrence — AI(1) / AI(2)</h3>
-        <p><b>AI(1)</b> is the top horse in this board's ranking. <b>AI(2)</b> is the top horse in a second, independent ranking ported into this file and run on the same field and scratches; it weighs recent figures, form, pace, surface and class and does not use the morning line. <b>CONCURRENT</b>: both put the same horse first. <b>DIFFERENT</b>: they disagree. A figure favourite that AI(2) does not rank first is not bet. Agreement is shown as information; it is not a bet on its own.</p>
-        </div>
-
-      <div class="help-block">
-        <h3>Readability <span class="help-status help-display">display only</span></h3>
-        <p>How thick the field's data actually is — green, yellow (thin), or red (blind). Never suppresses or overrides the figure favourite. A blind-record figure favourite still fires; the color just tells you how much you're trusting a thin field when it does.</p>
-      </div>
-
-      <div class="help-block">
-        <h3>"Too close to call" <span class="help-status help-display">display only</span></h3>
-        <p>Flags when the top few horses are within 3 points of each other on <b>Prime Power</b> — a different rating from the speed figure the figure favourite uses, so this can fire even when the figure favourite's own figure has a clean, sole leader. It describes the field; it doesn't change the figure favourite.</p>
-      </div>
-
-      <div class="help-block">
-        <h3>Reading a past-performance line</h3>
-        <p>Date, track, distance, surface, post, class move (▲ tougher · = about the same · ▼ easier than today), finish, who won/placed/showed, the BRIS speed figure, <b>Pace</b>, class text, trip comment.</p>
-        <p><b>Pace</b> shows the BRIS pace-call figures for that race in order (2-call, 4-call, 6-call, 8-call, late pace — same rating scale as Speed) plus a plain read of the shape from the running line: <b>closed late</b> if the horse gained 2 or more lengths between the second call and the finish, <b>faded late</b> if it lost 2 or more, <b>even shape</b> otherwise. A fact about that one race, not a score. See "Worth a second look" above for where the shape is used.</p>
-      </div>
-
-      <div class="help-block">
-        <h3>Race card columns</h3>
-        <p><b>Form arrow</b> — beaten-lengths trend across the last few starts, oldest to newest: green ▲ closing (finishing closer than before), red ▼ widening (falling further behind), dash flat. Tap the arrow to reveal the actual sequence. A display fact, same as pace.</p>
-        <p><b>Speed column with LONE tag</b> — Quirin speed points, BRIS's own 0–8 scale for early-speed tendency, not a speed figure. LONE means the top horse is at least 5 on that scale and at least 2 points clear of the next — likely gets an uncontested early lead. The 8-point scale has nothing to do with field size.</p>
-        <p><b>The numeric speed column</b> (e.g. "94 (88)") — the actual BRIS speed figure: last race, best figure in parentheses if different. This is the number the figure favourite rule is built on.</p>
-      </div>
-
-      <div class="help-block">
-        <h3>Tapping around</h3>
-        <p>Any horse name with a dotted underline opens its full past performances. Inside that view, tap the horse's own name again to return to wherever you came from — a decision card, the Race card or Race facts. Closing normally (the ✕ or tapping outside) does the same.</p>
+      <h3>Reading a past-performance line</h3>
+      <p>Date, track, distance, surface, post, class move (▲ tougher · = about the same · ▼ easier than today), finish, first three home, speed figure, pace, class and trip comment. <b>Run</b> shows the horse's positions at the first call, second call, stretch and finish, with the field size.</p>
+      <p><b>Pace</b> shows the pace figures in order, then the shape of the race: <b>closed late</b> (gained 2 or more lengths from the second call to the finish), <b>faded late</b> (lost 2 or more) or <b>even shape</b>.</p>
+      <h3>Race card columns</h3>
+      <p><b>Form arrow</b>: green ▲ finishing closer lately, red ▼ falling further behind, dash flat. Tap it for the numbers.</p>
+      <p><b>Early speed</b>: 0 to 8 points for how often the horse shows early speed. <b>LONE</b> means at least 5 points and at least 2 clear of the next horse, so it may get an easy lead.</p>
+      <p><b>Speed figure</b>: last race, with the best figure in brackets if different.</p>
       </div>
 
     </section>
@@ -5054,7 +5044,7 @@ function contenderSplit(rs){
       }
       if (fitOK || debut){
         out.questionable.push({h, why: why.concat([
-          debut ? 'first-time starter — no form to judge'
+          debut ? 'first-time starter — no form to judge' + (noFastWorks(h) ? ' · ' + noFastWorks(h) : '')
                 : `but ${classFitPhrase(h, false)}`
         ])});
         return;
@@ -7142,6 +7132,13 @@ function factsNotes(h, today){
 // trainer combination, workouts in the last 60 days with bullets and the
 // latest work, pedigree rating for today's surface, sire and stud fee,
 // Lasix, weight. Facts from the data file only.
+// v5.49 (Robert, GP 12/27 R1 Criticly Acclaimed: "winner is FTS"): a first-time starter with three or more ranked works and none in the fastest fifth of its morning. They seldom
+// won, in both halves of the pool. Display only: no pick, chance, order or bet uses it.
+function noFastWorks(h){
+  if (!h || (h.ppRaces || []).length || h.ltStarts > 0) return '';
+  const r = (h.ppWorks || []).filter(w => w.rank > 0 && w.of >= 5); if (r.length < 3 || r.some(w => w.rank / w.of <= 0.2)) return '';
+  const b = r.slice().sort((x, y) => x.rank / x.of - y.rank / y.of)[0]; return 'no fast works: best was ' + b.rank + ' of ' + b.of;
+}
 function ftsTable(rs){
   const live = (rs.horses || []).filter(x => !x.scratched && x.decimalOdds != null);
   const deb = live.filter(h => !(h.ppRaces || []).length && !(h.ltStarts > 0));
@@ -7154,7 +7151,7 @@ function ftsTable(rs){
   const pd = v => { const t = String(v || '').replace(/\D/g, ''); return t.length === 8 ? new Date(+t.slice(0, 4), +t.slice(4, 6) - 1, +t.slice(6, 8)) : null; };
   const rows = deb.map(h => {
     const k = (h.keyStats || []).find(x => x.category === '1st time str');
-    const tr = k ? `${Math.round(k.winPct || 0)}% of ${k.starts}${k.roi != null ? ` \u00b7 ROI ${k.roi >= 0 ? '+' : ''}${Number(k.roi).toFixed(2)}` : ''}` : '\u2014';
+    const tr = k ? `${Math.round(k.winPct || 0)}% of ${k.starts}` : '\u2014';
     const tjS = ai3_number(h.ai3TjStarts), tjW = ai3_number(h.ai3TjWins);
     const tj = tjS ? `${tjW || 0} of ${tjS}` : '\u2014';
     const w60 = (h.ppWorks || []).filter(w => { const d = pd(w.date); return d && rd && (rd - d) / 86400000 > 0 && (rd - d) / 86400000 <= 60; });
@@ -7164,7 +7161,7 @@ function ftsTable(rs){
     const ped = today === 'T' ? h.pedTurf : h.pedDirt;
     const med = String(h.medCode || '').trim();
     return `<tr><td>${horseTap(h)}</td><td>${escHtml(h.mlOddsStr || '')}</td><td>${escHtml(tr)}</td><td>${escHtml(tj)}</td>`
-      + `<td>${w60.length}${bul ? `, ${bul} bullet${bul === 1 ? '' : 's'}` : ''}</td><td>${escHtml(lwTxt)}</td>`
+      + `<td>${w60.length}${bul ? `, ${bul} bullet${bul === 1 ? '' : 's'}` : ''}${noFastWorks(h) ? `<div class="rv-a">\u2212 ${escHtml(noFastWorks(h))}</div>` : ''}</td><td>${escHtml(lwTxt)}</td>`
       + `<td>${escHtml(String(ped || '').trim() || '\u2014')}</td><td>${escHtml(h.sire || '')}${h.sireStudFee ? ` ($${Number(h.sireStudFee).toLocaleString()})` : ''}</td>`
       + `<td>${med === '1' || med === '4' ? 'Lasix' : 'no Lasix'}</td><td>${h.weight || '\u2014'}</td></tr>`;
   }).join('');
@@ -8226,7 +8223,21 @@ function loweredSet(rs){ const pc = chanceOf(rs); return new Set((rs.horses || [
 // chances are now exchanged when one is at least as good on both and better on one, unless the difference comes from something else the formula weighs (morning-line
 // favourite, doubtful figures, four or more Against). Shown only: picks and bets use the board chance, which returned more on the pool than a formula without it.
 let __shGuard = false;
-function shownChanceOf(rs){
+// v5.48 (Robert, 27 Dec: "why too confident?"): the chance is built from the horse's own record, while the pre-bet checks see the race around it. Picks rated 30%+ that failed two
+// or more checks won 33% against 41% shown (29% and 37% by half). Their shown chance above 25% is now halved toward 25%, and the points go to the rivals by morning line. A pick
+// already lowered for 4+ Against is not lowered twice, and a pick that leads still leads. Shown only: every pick, check and bet keeps using the board chance.
+function shownChanceOf(rs){ return trimPassedPick(rs, shownChanceOrder(rs)); }
+function trimPassedPick(rs, f){
+  if (__shGuard) return f;
+  try {
+    const sel = finalSelection(rs), c = sel ? f(sel) : null; if (!(c > 0.25) || loweredSet(rs).has(sel)) return f;
+    const k = preBetChecks(rs, sel); if (!k || (k.failed || []).length < 2) return f;
+    const mk = mlShareOf(rs), rest = (rs.horses || []).filter(x => x !== sel && !isScratchedNow(rs, x)), tot = rest.reduce((a, h) => a + (mk(h) || 0), 0); if (!(tot > 0)) return f;
+    let d = (c - 0.25) * 0.5; rest.forEach(h => { const g = c - (f(h) || 0); if (g > 0) d = Math.min(d, 0.98 * g / (1 + (mk(h) || 0) / tot)); });
+    return h => h === sel ? c - d : isScratchedNow(rs, h) ? f(h) : (f(h) || 0) + d * (mk(h) || 0) / tot;
+  } catch(e){ return f; }
+}
+function shownChanceOrder(rs){
   const f = shownChanceBase(rs); if (__shGuard) return f; __shGuard = true;
   try {
     const live = (rs.horses || []).filter(x => !isScratchedNow(rs, x)), rc = rscsMap(rs), sel = finalSelection(rs);
@@ -9583,7 +9594,7 @@ function reviewListHTML(rs, sel){
       if (rmv && rmv.to === h) F.unshift(riderName(rmv.rider) + ' rides here instead of the pick');
       const tags = [cln === h ? 'BET' : '', h === sel ? 'PICK' : '', a2 === h ? 'AI(2)' : '', up && up.h === h ? 'UPSET' : ''].filter(Boolean).map(t => `<span class="rv-tag">${t}</span>`).join('');
       const p = pc(h); const num = [h.decimalOdds != null ? oddsFrac(h.decimalOdds - 1) : '', !alone && raced && p ? Math.round(p * 100) + '%' : ''].filter(Boolean).join(' \u00b7 ');
-      const txt = !raced ? '<div class="rv-n">first-time starter, no race to judge</div>'
+      const txt = !raced ? '<div class="rv-n">first-time starter, no race to judge</div>' + (noFastWorks(h) ? `<div class="rv-a">\u2212 ${escHtml(noFastWorks(h))}</div>` : '')
         : (F.length ? `<div class="rv-f">+ ${escHtml(F.slice(0, h === sel && (lastRaceExcuse(h) || recentBullet(h)) ? 3 : 2).join('; '))}</div>` : '') + (A.length ? `<div class="rv-a">\u2212 ${A.length} against: ${escHtml(A[0])}</div>` : '<div class="rv-f"><b>0 against</b></div>');
       return `<div class="rv-row"><div class="rv-top"><a href="#" class="pp-link rv-nm" data-pp-race="${escAttr(race)}" data-pp-horse="${escAttr(h.horse)}">#${escHtml(h.post || '?')} ${escHtml(h.horse)}</a>${tags}<span class="rv-num">${num}</span></div>${txt}</div>`;
     };
@@ -10302,8 +10313,8 @@ function selectionSummaryHTML(rs){
       const txt = __s.kind === 'two' ? 'Two-horse race on the board\u2019s numbers: ' + nm(__s.a) + ' and ' + nm(__s.b) + ' hold ' + __s.pct + '% of the chance between them.'
         : __s.kind === 'one' ? 'One clear leader on the board\u2019s numbers: ' + nm(__s.a) + ', with ' + nm(__s.b) + ' next.'
         : __s.kind === 'lean' ? 'Leans to two horses: ' + nm(__s.a) + ' and ' + nm(__s.b) + ' hold ' + __s.pct + '% of the chance.'
-        : __s.kind === 'open' ? 'Open race: the top two hold ' + __s.pct + '% of the chance, so the winner can come from further down. Cover three horses.'
-        : 'Wide open: the top two hold only ' + __s.pct + '% of the chance. Cover three or four horses.';
+        : __s.kind === 'open' ? 'Open race: the top two hold ' + __s.pct + '% of the chance, so the winner can come from further down.'
+        : 'Wide open: the top two hold only ' + __s.pct + '% of the chance.';
       shapeLine = twoHorseHTML(rs) || ('<div class="ss-l"><b>Shape of the race:</b> ' + escHtml(txt) + '</div>');
     }
   } catch(e){}
@@ -10316,7 +10327,7 @@ function selectionSummaryHTML(rs){
   const selDq = doubtfulFigureHorse(rs, sel);
   const bestDq = best ? doubtfulFigureHorse(rs, best[0]) : null;
   const bestNote = best && best[0] !== sel && pct(best[0]) > pct(sel) && !(__rp && __rp.from && !isBet) ? (isBet
-      ? `<div class="ss-l ss-warn">\u26a0 <b>Most likely winner is not the bet horse:</b> #${escHtml(best[0].post || '?')} ${escHtml(best[0].horse)} has the best chance (${pct(best[0])}%), against ${pct(sel)}% for the bet, #${escHtml(sel.post || '?')} ${escHtml(sel.horse)}. The bet on #${escHtml(sel.post || '?')} stands on its own tested rule${xb.some(x => x.h === sel && x.type === 'VALUE') ? ' \u2014 a value bet is about the price, not about being the most likely winner' : ''}.</div>`
+      ? `<div class="ss-l ss-warn">\u26a0 <b>Most likely winner is not the bet horse:</b> #${escHtml(best[0].post || '?')} ${escHtml(best[0].horse)} has the best chance (${pct(best[0])}%), against ${pct(sel)}% for the bet, #${escHtml(sel.post || '?')} ${escHtml(sel.horse)}. The bet on #${escHtml(sel.post || '?')} stands on its own rule${xb.some(x => x.h === sel && x.type === 'VALUE') ? ' \u2014 a value bet is about the price, not about being the most likely winner' : ''}.</div>`
       : `<div class="ss-l ss-warn">\u26a0 #${escHtml(best[0].post || '?')} ${escHtml(best[0].horse)} has a better chance (${pct(best[0])}%) than #${escHtml(sel.post || '?')} ${escHtml(sel.horse)} (${pct(sel)}%).</div>`) : '';
   const selCh = ch.has(sel) ? 'chance ' + pct(sel) + '%' : 'chance not rated (not in the ranked field)';
   const alsoBets = xb.filter(x => x.h !== sel);
@@ -10330,7 +10341,7 @@ function selectionSummaryHTML(rs){
     + (() => { const sl = secondLook(rs); return sl && sl.list.length ? '<div class="ss-l"><b>Second look:</b> a low-confidence race. After the pick, the next four by chance: ' + escHtml(secondLookText(sl)) + '.</div>' : ''; })()
     + `<div class="ss-l"><b>Threats:</b><ul class="ss-t">${thr}</ul>All other runners together: ${rest}%.</div>`
     + longShotWatchHTML(rs)
-    + `<details class="ss-n"><summary>How the chances are worked out</summary>In an allowance race the chances are sharpened, because the board's stronger horses there have won more often than their chance said. Chances: RS and CS, then reviewed for the morning-line favourite (raised), doubtful figure horses (cut sharply), speed favourites (raised) and fragile favourites (lowered) \u2014 a model checked on past races it had not seen. They are not the odds.</details></div>`;
+    + `<details class="ss-n"><summary>How the chances are worked out</summary>In an allowance race the chances are sharpened. Chances: RS and CS, then reviewed for the morning-line favourite (raised), doubtful figure horses (cut sharply), speed favourites (raised) and fragile favourites (lowered). They are not the odds.</details></div>`;
 }
 function raceHeadHTML(rs){
   const live = (rs.horses || []).filter(h => !isScratchedNow(rs, h)); const h = live[0] || {};
@@ -10412,7 +10423,7 @@ function finalSelection(rs){
 }
 function verdictBanner0(rs){
   const pl = racePlan(rs);
-  if (!pl.play) return `<div class="vd ${extraBets(rs).length ? 'vd-play' : 'vd-pass'}"><div class="vd-tier">${extraBets(rs).length ? 'PLAY \u2014 WIN BET (see below)' : (altPlay(rs) ? 'PLAY \u2014 WIN BET (see Decisions)' : 'SKIP \u2014 NO BET')}</div><div class="vd-why">${escHtml(extraBets(rs).length ? 'Hard to call for a top pick (' + String(pl.why || '').replace(/^UNREADABLE \u2014 /, '').replace(/\. Races like this.*$/, '') + '). The bet below stands on its own tested rule, which has still paid in races like this.' : pl.why)}</div>${(pl.top || finalSelection(rs)) ? (() => { const T = finalSelection(rs) || pl.top; return forAgainstHTML(rs, T); })() : ''}</div>`;
+  if (!pl.play) return `<div class="vd ${extraBets(rs).length ? 'vd-play' : 'vd-pass'}"><div class="vd-tier">${extraBets(rs).length ? 'PLAY \u2014 WIN BET (see below)' : (altPlay(rs) ? 'PLAY \u2014 WIN BET (see Decisions)' : 'SKIP \u2014 NO BET')}</div><div class="vd-why">${escHtml(extraBets(rs).length ? 'Hard to call for a top pick (' + String(pl.why || '').replace(/^UNREADABLE \u2014 /, '').replace(/\. Races like this.*$/, '') + '). The bet below stands on its own rule.' : pl.why)}</div>${(pl.top || finalSelection(rs)) ? (() => { const T = finalSelection(rs) || pl.top; return forAgainstHTML(rs, T); })() : ''}</div>`;
   if (pl.winOnly) return `<div class="vd vd-play"><div class="vd-tier">PLAY \u2014 WIN BET ONLY</div><div class="vd-why">${escHtml(pl.why)}</div>`
     + `<div class="vd-win"><b>${escHtml(pl.win.label)}</b> \u00b7 ${escHtml(pl.win.text)} \u00b7 ${horseLabel(pl.v.h)}${rscsChip(rs, pl.v.h)}</div>`
     + rivalsNote(rs, pl.v.h) + forAgainstHTML(rs, pl.v.h) + `</div>`;
@@ -11562,7 +11573,7 @@ function stored(name, fn, copy, guarded){
   }
 }
 </script>
-  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">Overlay Board v5.47 · released 28 December 2026 · build 2026-12-28-a</div>
+  <div style="text-align:center; padding:14px 0 24px; font-family:var(--mono); font-size:10px; color:var(--paper-line); opacity:.7;">Overlay Board v5.50 · released 27 December 2026 · build 2026-12-27-c</div>
 <div id="errBar" class="no-print">
   <div id="errBarMsg"></div>
   <div class="eb-actions">
